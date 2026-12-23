@@ -23,14 +23,21 @@ const mctx=cv(4,4).getContext('2d');
 const wide=(t,s)=>{mctx.font=`${s}px ${FONT}`;return mctx.measureText(t).width};
 function wrap(t,s,w){const o=[''];for(const x of t.split(/\s+/)){const a=(o[o.length-1]+' '+x).trim();if(wide(a,s)>w&&o[o.length-1])o.push(x);else o[o.length-1]=a}return o.filter(Boolean)}
 function set(st,x,y,w,h){let best=null;for(let k=1;k>.3;k*=.95){const gs=Math.min(86,w*.31)*k,ms=Math.max(16.5,Math.min(36,gs*.56)),fs=ms*.95,L=[];let yy=0;if(st.to){L.push({t:'For '+st.to,s:Math.min(fs,fs*w/wide('For '+st.to,fs)),dy:yy+fs*.95,k:0});yy+=fs*1.35}
-  const gl=wrap(st.greet,gs,w),big=Math.max(...gl.map(l=>wide(l,gs)));for(const l of gl){L.push({t:l,s:gs*Math.min(1,w/big),dy:yy+gs*.86,k:1});yy+=gs*1.02}
-  yy+=gs*.12;L.push({swash:1,s:gs,dy:yy+gs*.12,k:2,w:Math.min(w*.62,gs*4.6)});yy+=gs*.42;const ml=st.msg.trim()?wrap(st.msg,ms,w):[];for(const l of ml){L.push({t:l,s:Math.min(ms,ms*w/wide(l,ms)),dy:yy+ms*.9,k:3});yy+=ms*1.16}
-  best={L,yy};if(yy<=h||ms<=15.5&&gs<28)break}
- const o=y+Math.max(0,(h-best.yy)/2);return best.L.map(l=>{const wd=l.swash?l.w:wide(l.t,l.s);return{...l,w:wd,x:x+(w-wd)/2,y:o+l.dy}})}
+  const gl=st.greet.trim()?wrap(st.greet,gs,w):[],big=Math.max(...gl.map(l=>wide(l,gs)));for(const l of gl){L.push({t:l,s:gs*Math.min(1,w/big),dy:yy+gs*.86,k:1});yy+=gs*1.02}
+  const flourish=()=>{yy+=gs*.12;L.push({swash:1,s:gs,dy:yy+gs*.12,k:2,w:Math.min(w*.62,gs*4.6)});yy+=gs*.42};if(gl.length)flourish();
+  const ml=st.msg.trim()?wrap(st.msg,ms,w):[];for(const l of ml){L.push({t:l,s:Math.min(ms,ms*w/wide(l,ms)),dy:yy+ms*.9,k:3});yy+=ms*1.16}
+  // own handwriting or a drawing: as large as the room allows
+  let ok=true;if(st.ink&&st.ink.length){const P=st.ink.flat(),X=P.map(p=>p[0]),Y=P.map(p=>p[1]),x0=Math.min(...X),y0=Math.min(...Y),bw=Math.max(12,Math.max(...X)-x0),bh=Math.max(8,Math.max(...Y)-y0),gap=yy?ms*.45:0,want=Math.min((w-8)/bw,w/230*1.7),room=(h-yy-gap-6)/bh,sc=Math.max(.25,Math.min(want,room));ok=sc>=want*.72;L.push({ink:st.ink,sc,x0,y0,bw,bh,k:4,s:ms,w:bw*sc,dy:yy+gap+3});yy+=gap+bh*sc+6}
+  else if(!gl.length)flourish();
+  best={L,yy};if(yy<=h&&ok||ms<=15.5&&gs<28)break}
+ const o=y+Math.max(0,(h-best.yy)/2);return best.L.map(l=>{const wd=l.swash||l.ink?l.w:wide(l.t,l.s);return{...l,w:wd,x:x+(w-wd)/2,y:o+l.dy}})}
 function swash(l,n=150){const a=l.w/2,h=l.s*.17,cx=l.x+a,B=[[-a,0,-a*.55,-h*1.7,-a*.25,h*1.5,0,h*.2],[0,h*.2,a*.13,-h*.9,a*.02,-h*1.7,0,-h*1.1],[0,-h*1.1,-a*.02,-h*1.7,-a*.13,-h*.9,0,h*.2],[0,h*.2,a*.25,h*1.5,a*.55,-h*1.7,a,0]],p=[];for(let i=0;i<=n;i++){const u=i/n*3.9999,b=B[u|0],t=u%1,m=1-t,f=j=>m*m*m*b[j]+3*m*m*t*b[j+2]+3*m*t*t*b[j+4]+t*t*t*b[j+6];p.push([cx+f(0),l.y+f(1),.45+1.15*Math.sin(PI*i/n)*(.55+.45*Math.sin(i*.12))])}return p}
 
+/* your own strokes as a smooth line of dots, a little thicker on the way down like a real nib */
+function hand(l,step=.7){const O=[],r=cl(l.sc*.95,1,2.3),U=p=>[l.x+(p[0]-l.x0)*l.sc,l.y+(p[1]-l.y0)*l.sc];for(const s of l.ink){// even out the steps of the drawing grid, but leave real corners alone
+  let S=s;for(let z=0;z<2;z++)S=S.map((p,i)=>{const a=S[i-1],b=S[i+1];if(!a||!b)return p;const u=[p[0]-a[0],p[1]-a[1]],v=[b[0]-p[0],b[1]-p[1]],c=(u[0]*v[0]+u[1]*v[1])/((Math.hypot(...u)*Math.hypot(...v))||1);return c<.35?p:[(a[0]+2*p[0]+b[0])/4,(a[1]+2*p[1]+b[1])/4]});const P=S.map(U);if(P.length<2){O.push([...P[0],r*1.25,1],[P[0][0]+.3,P[0][1],r*1.25,0]);continue}let first=1,w=r;for(let i=0;i<P.length-1;i++){const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)],n=Math.max(1,Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/step)),to=r*(.86+.34*cl((c[1]-b[1])/(Math.hypot(c[0]-b[0],c[1]-b[1])||1)));for(let k=0;k<n;k++){const t=k/n,f=j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t);w+=(to-w)*.12;O.push([f(0),f(1),w,first]);first=0}}O.push([...P[P.length-1],w,0])}return O}
 /* thin a drawn line of writing to one-pixel strokes, then walk them the way a hand would */
-function trace(l){if(l.swash)return swash(l).map((p,i)=>[...p,i?0:1]);
+function trace(l){if(l.ink)return hand(l,1.4);if(l.swash)return swash(l).map((p,i)=>[...p,i?0:1]);
  const E=l.k===3?46:l.k===1?84:46,z=E/l.s,pad=Math.ceil(E*.75),W=Math.ceil(l.w*z)+pad*2,H=Math.ceil(E*1.9),by=Math.round(E*1.2),c=cv(W,H),q=c.getContext('2d',{willReadFrequently:true});q.font=`${E}px ${FONT}`;q.fillText(l.t,pad,by);const a=q.getImageData(0,0,W,H).data,b=new Uint8Array(W*H),d=new Float32Array(W*H);let on=[];
  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(a[i*4+3]>95){b[i]=1;on.push(i)}}
  for(const i of on)d[i]=99;for(const i of on)d[i]=Math.min(d[i],d[i-1]+1,d[i-W]+1,d[i-W-1]+1.4,d[i-W+1]+1.4);for(let k=on.length;k--;){const i=on[k];d[i]=Math.min(d[i],d[i+1]+1,d[i+W]+1,d[i+W+1]+1.4,d[i+W-1]+1.4)}
@@ -41,15 +48,15 @@ function trace(l){if(l.swash)return swash(l).map((p,i)=>[...p,i?0:1]);
   let i=best,vx=1,vy=-.3,n=0;const start=O.length;while(i>=0){left.delete(i);const x=i%W,y=(i/W)|0;O.push([x,y,d[i],n?0:1]);n++;const b0=O[Math.max(start,O.length-7)];if(n>2){vx=x-b0[0];vy=y-b0[1]}const vl=Math.hypot(vx,vy)||1;let nx=-1,ns=-9;for(const m of N){const j=i+m;if(!left.has(j))continue;const dx=j%W-x,dy=((j/W)|0)-y,s=(dx*vx+dy*vy)/vl/Math.hypot(dx,dy);if(s>ns){ns=s;nx=j}}i=nx}}
  return O.map(p=>[l.x+(p[0]-pad+.5)/z,l.y+(p[1]-by+.5)/z,(p[2]+.9)/z,p[3]])}
 
-function layout(b,st,colors,image,dpr){const k=JSON.stringify([b,st.to,st.greet,st.msg,colors,dpr,image?image.src+st.fr:0,document.fonts?document.fonts.check(`20px "Great Vibes"`):1]);if(k===key)return;key=k;box=b;D=dpr;pts=null;done=0;pic=image;G.fr=st.fr|0;const{w,h}=b,m=Math.max(22,w*.065),mt=Math.max(20,h*.06);let x=m,y=mt,tw=w-m*2,th=h-mt*2;picBox=null;
+function layout(b,st,colors,image,dpr){const k=JSON.stringify([b,st.to,st.greet,st.msg,st.dr,colors,dpr,image?image.src+st.fr:0,document.fonts?document.fonts.check(`20px "Great Vibes"`):1]);if(k===key)return;key=k;box=b;D=dpr;pts=null;done=0;pic=image;G.fr=st.fr|0;const{w,h}=b,m=Math.max(22,w*.065),mt=Math.max(20,h*.06);let x=m,y=mt,tw=w-m*2,th=h-mt*2;picBox=null;
  if(image){const as=cl(image.width/image.height,.72,1.45);if(tw/th>1.05){let pw=Math.min(tw*.4,(th-6)*as),ph=pw/as;picBox={x:x+2,y:y+(th-ph)/2,w:pw,h:ph};x+=pw+16;tw-=pw+16}else{let ph=Math.min(th*.42,tw*.8/as),pw=ph*as;picBox={x:x+(tw-pw)/2,y:y+4,w:pw,h:ph};y+=ph+18;th-=ph+18}}
  paper=makePaper(w,h);lines=set(st,x,y,tw,th);ink=cv(w*D,h*D);mask=cv(w*D,h*D);live=cv(w*D,h*D);hot=cv(w*D,h*D);let q=ink.getContext('2d');q.scale(D,D);q.fillStyle='#000';
- for(const l of lines){if(l.swash){for(const p of swash(l,420)){q.beginPath();q.arc(p[0],p[1],p[2],0,7);q.fill()}}else{q.font=`${l.s}px ${FONT}`;q.fillText(l.t,l.x,l.y);q.lineWidth=l.s*.012;q.strokeText(l.t,l.x,l.y)}}
+ for(const l of lines){if(l.ink){for(const p of hand(l)){q.beginPath();q.arc(p[0],p[1],p[2],0,7);q.fill()}}else if(l.swash){for(const p of swash(l,420)){q.beginPath();q.arc(p[0],p[1],p[2],0,7);q.fill()}}else{q.font=`${l.s}px ${FONT}`;q.fillText(l.t,l.x,l.y);q.lineWidth=l.s*.012;q.strokeText(l.t,l.x,l.y)}}
  const A=q.getImageData(0,0,ink.width,ink.height).data;stars=[];seed=5;for(let i=0;i<60000&&stars.length<130;i++){const X=rnd()*ink.width|0,Y=rnd()*ink.height|0;if(A[(Y*ink.width+X)*4+3]>200){const big=lines.some(l=>l.k===1&&Y/D<l.y+l.s*.3&&Y/D>l.y-l.s);if(big||rnd()<.35)stars.push([X/D,Y/D,rnd()*9,(big?.6:.15)+rnd()*(big?.9:.4)])}}
  // night sky inside the letters
  q.globalCompositeOperation='source-in';const g=q.createLinearGradient(0,0,w,h);g.addColorStop(0,colors[0]);g.addColorStop(.5,colors[1]);g.addColorStop(1,colors[0]);q.fillStyle=g;q.fillRect(0,0,w,h);q.globalCompositeOperation='source-atop';for(let i=0;i<w*h/16;i++){const r=.2+rnd()*.38;q.fillStyle=rnd()<.6?'rgba(255,236,186,.75)':'rgba(190,214,255,.7)';q.beginPath();q.arc(rnd()*w,rnd()*h,r,0,7);q.fill()}
  // when each line is written
- let t=OPEN;for(const l of lines){const n=l.swash?1:[...l.t].length;l.t0=t;l.dt=l.swash?.75:l.k===1?Math.max(1.3,n*.17):Math.max(.5,n*.062);t+=l.dt+.12}total=t;pen=pen||makePen();if(pen.D!==D)pen=makePen()}
+ let t=OPEN;for(const l of lines){if(l.ink){let d=0;for(const s of l.ink){d+=9;s.forEach((p,i)=>i&&(d+=Math.hypot(p[0]-s[i-1][0],p[1]-s[i-1][1])))}l.t0=t;l.dt=cl(d/230,1.2,9);t+=l.dt+.12;continue}const n=l.swash?1:[...l.t].length;l.t0=t;l.dt=l.swash?.75:l.k===1?Math.max(1.3,n*.17):Math.max(.5,n*.062);t+=l.dt+.12}total=t;pen=pen||makePen();if(pen.D!==D)pen=makePen()}
 function points(){if(pts)return;pts=[];for(const l of lines){const a=trace(l);let len=0;const c=a.map((p,i)=>len+=i?Math.min(6,Math.hypot(p[0]-a[i-1][0],p[1]-a[i-1][1]))+(p[3]?2:0):0);a.forEach((p,i)=>pts.push([p[0],p[1],p[2],p[3],l.t0+l.dt*c[i]/(len||1)]))}}
 
 /* ---- the pen: gold crown nib, lacquered holder, small crown on top. Drawn upright with its point at 0,0. ---- */

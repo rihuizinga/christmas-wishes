@@ -73,7 +73,7 @@ button,.btn{min-height:44px;border-radius:12px;border:2px solid var(--line);back
 <style>
 #panel{background:var(--paper);padding:22px 16px 40px}
 #panel>div{max-width:560px;margin:auto;display:grid;gap:18px}
-#words,#skRows,#people,#photoBox{display:grid;gap:18px}#people{gap:14px}#skRows{gap:12px}#frameBox{margin-top:0}
+#words,#skRows,#people,#photoBox{display:grid;gap:18px}#inkBox{display:grid;gap:10px}#inkBox .row{margin:0}#inkBox button:disabled{opacity:.45;cursor:default}#inkNo:empty{display:none}#pad{display:block;width:100%;aspect-ratio:5/3;border:2px solid var(--line);border-radius:12px;background:#f3e3bb;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#people{gap:14px}#skRows{gap:12px}#frameBox{margin-top:0}
 #panel b{font-weight:800;display:block}.dots button{width:44px;min-height:44px;padding:0;border-radius:50%;border:3px solid var(--paper);box-shadow:0 0 0 2px var(--line)}.row.dots button[aria-pressed=true]{border-color:var(--paper);box-shadow:0 0 0 3px var(--accent)}
 #bookBox{display:grid;gap:12px}#thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}#thumbs button{padding:0;min-height:0;aspect-ratio:1;overflow:hidden;position:relative;background:var(--line)}#thumbs img{width:100%;height:100%;object-fit:cover;display:block}#thumbs button[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:2px}#thumbs i{position:absolute;left:4px;bottom:4px;min-width:20px;height:20px;border-radius:10px;background:var(--paper);color:var(--ink);font:800 12px/20px inherit;font-style:normal;text-align:center}#thumbs:empty,#bookTools[hidden]{display:none}
 #photosLbl{display:inline-grid;place-items:center;position:relative;overflow:hidden}#photos{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer}#photosLbl:focus-within{outline:3px solid var(--accent);outline-offset:2px}#photosLbl[hidden]{display:none}
@@ -113,8 +113,9 @@ fieldset{border:0;margin:0;padding:0}
   <fieldset><legend>Colours</legend><div class="row sw" id="pals"></div></fieldset>
   <div id="words">
   <div><label for="to">For (leave empty to send it to everyone)</label><input id="to" maxlength="24" placeholder="A friend, the family, the group chat"></div>
-  <div><label for="greet">Title of the letter</label><input id="greet" maxlength="28"><div class="row chips" id="greets"></div></div>
-  <div><label for="msg">Message</label><textarea id="msg" maxlength="140"></textarea></div>
+  <div><label for="greet">Title of the letter</label><input id="greet" maxlength="28" placeholder="No title"><div class="row chips" id="greets"></div></div>
+  <div><label for="msg">Message</label><textarea id="msg" maxlength="140" placeholder="No typed message"></textarea></div>
+  <div id="inkBox"><b id="inkT">Write or draw it yourself</b><p class="hint">Use your finger, a pen or the mouse. The magic pen writes it in your letter, in your own handwriting.</p><canvas id="pad" role="img" aria-labelledby="inkT"></canvas><div class="row"><button type="button" id="inkUndo">Undo</button><button type="button" id="inkClear">Clear</button><button type="button" id="inkPlay">Watch the pen write it</button></div><p class="hint" id="inkNo" role="status"></p></div>
   <div id="photoBox" hidden><b>Your picture, framed in the letter</b><div class="row"><label class="btn" id="photoLbl" for="photo">Choose a photo<input type="file" id="photo" accept="image/*"></label><button type="button" id="photoDrop" hidden>Remove photo</button></div><div id="frameBox" hidden><b>Frame</b><div class="row sw" id="frames"></div></div><p class="hint">The photo is stored with this page. Anyone you send the card to can see it.</p></div>
   </div>
   <div id="bookBox" hidden><b>Photo album (up to 10 pictures)</b><p class="hint">At the end of the journey the album opens and turns its pages. Then your letter falls out of the last page.</p><div id="thumbs"></div><div class="row" id="bookTools" hidden><button type="button" id="bBack">Move earlier</button><button type="button" id="bOn">Move later</button><button type="button" id="bDrop">Remove</button></div><div class="row"><label class="btn" id="photosLbl" for="photos"><span>Add pictures</span><input type="file" id="photos" accept="image/*" multiple></label></div><p class="hint" id="bookNo" role="status"></p></div>
@@ -140,11 +141,11 @@ const PALS=[
  {n:'Cranberry',bg:'#1f0209',bg2:'#8a1426',scrim:'#120106',on:'#fff0d6',ink:'#3d0a14',paper:'#fff6ee',line:'#e6c9bd',acc:'#a5152d',snow:'#fff1ee',far:'#3d1f2b',fir:'#1b5c39',letter:'#ffbe45',edge:'#4a0410',wood:'#3b1210',board:'#33100c',o1:'#c01024',o2:'#0f6a45',rim:'#ffc2b0',lights:['#ffb347','#ffd9a0']},
  {n:'Forest',bg:'#02110c',bg2:'#14533c',scrim:'#010a07',on:'#fff3d2',ink:'#0c2d22',paper:'#f7f7ea',line:'#cddac6',acc:'#0f5a40',snow:'#f0f7f4',far:'#0f3a2c',fir:'#1d6b40',letter:'#ffbe45',edge:'#3c0710',wood:'#6b1420',board:'#3a1510',o1:'#c2132a',o2:'#c98a1f',rim:'#b5e6cf',lights:['#ffb347','#ff4a3a','#5fd06a','#5a9cff']},
  {n:'Northern frost',bg:'#0a2740',bg2:'#5e93b8',scrim:'#061826',on:'#ffffff',ink:'#0d2b40',paper:'#f2f8fb',line:'#c6dbe6',acc:'#17587f',snow:'#f4fbff',far:'#3a6d80',fir:'#2a7062',letter:'#ffffff',edge:'#0c2f55',wood:'#22405c',board:'#142c44',o1:'#1d5fa8',o2:'#b9c9d6',rim:'#d6f1ff',lights:['#fff0d0','#bfe0ff']}];
-const XMAS='Merry Christmas',PEEK='A peek into our holidays';// the ski finish says Merry Christmas itself, so there the letter and album get another title
-const titled=c=>{if(c.w&&c.greet.trim().toLowerCase()===XMAS.toLowerCase())c.greet=PEEK;else if(!c.w&&c.greet===PEEK)c.greet=XMAS;return c};
+const XMAS='Merry Christmas',PEEK='A peek into our holidays';// PEEK is the title on the photo album. The ski finish says Merry Christmas itself, so there the letter starts without a title
+const titled=c=>{if(c.w&&[XMAS,PEEK].some(t=>t.toLowerCase()===c.greet.trim().toLowerCase()))c.greet='';return c};
 const GREETS=['Merry Christmas','Frohe Weihnachten','Fijne kerstdagen','Joyeux Noël','Feliz Navidad','Buon Natale'];
 const WORLDS=['Santa’s village','Skiing at Fanningberg'],FRAMES=[['Old gold','#c98a24'],['Dark wood','#5a2c14'],['Silver','#aab6c4']],SK=window.SkiKit||{start:[],max:4};
-const DEF={w:0,ski:SK.start.join(''),place:'Fanningberg',ph:'',fr:0,pb:'',sn:'',s:0,p:0,name:'Anna',to:'',greet:'Merry Christmas',msg:'Wishing you warm rooms, good food and the people you love close by.'};
+const DEF={w:0,ski:SK.start.join(''),place:'Fanningberg',ph:'',fr:0,pb:'',sn:'',dr:'',s:0,p:0,name:'Anna',to:'',greet:'Merry Christmas',msg:'Wishing you warm rooms, good food and the people you love close by.'};
 let st={...DEF}, view=false, opened=true;
 
 /* ---- the whole card travels inside the link, as letters and digits ---- */
@@ -155,10 +156,17 @@ const short=i=>{if(!/^[0-9a-f]{32}$/.test(i))return i;let n=BigInt('0x'+i),o='';
 // names above the skiers: a colour character and the name for each, split by |
 const snOf=(s,n)=>{const a=String(s||'').split('|');return[...Array(n)].map((_,i)=>{const m=/^([0-9ab])(.*)$/.exec(a[i]||'');return m?{c:parseInt(m[1],36),t:m[2].slice(0,12)}:{c:i%2?6:0,t:''}})},snTo=L=>L.some(x=>x.t.trim())?L.map(x=>x.c.toString(36)+x.t.replace(/[|\n]/g,'')).join('|'):'';
 const plain=c=>c.ski===DEF.ski&&c.place===DEF.place;
-const pack=c=>{let n=1n;for(const b of new TextEncoder().encode([c.s,c.p,c.name,c.to,c.greet,c.msg===DEF.msg?'*':c.msg,...(c.w||c.ph||c.pb?[c.w,c.w&&!plain(c)?c.ski:'',c.w&&!plain(c)?c.place:'',c.ph,c.fr,...(c.pb||c.w&&c.sn?[ids(c.pb).map(short).join(','),...(c.w&&c.sn?[c.sn]:[])]:[])]:[])].join('\n')))n=n*256n+BigInt(b);let o='';while(n){o=AB[Number(n%62n)]+o;n/=62n}return'wish'+o};
+const extras=c=>{const e=[c.w||'',c.w&&!plain(c)?c.ski:'',c.w&&!plain(c)?c.place:'',c.ph,c.fr||'',ids(c.pb).map(short).join(','),c.w?c.sn:'',c.dr];while(e.length&&!e[e.length-1])e.pop();return e};
+const pack=c=>{let n=1n;for(const b of new TextEncoder().encode([c.s,c.p,c.name,c.to,c.greet,c.msg===DEF.msg?'*':c.msg,...extras(c)].join('\n')))n=n*256n+BigInt(b);let o='';while(n){o=AB[Number(n%62n)]+o;n/=62n}return'wish'+o};
 const unpack=h=>{try{const m=/^#?wish-?([0-9A-Za-z]{4,6000})$/.exec(h);if(!m)return null;let n=0n;for(const c of m[1])n=n*62n+BigInt(AB.indexOf(c));const b=[];while(n>1n){b.unshift(Number(n%256n));n/=256n}
  return clean(new TextDecoder().decode(new Uint8Array(b)).split('\n'))}catch{return null}};
-const clean=a=>a.length<6?null:titled({s:SCENES[+a[0]]?+a[0]:0,p:PALS[+a[1]]?+a[1]:0,name:a[2].slice(0,18),to:a[3].slice(0,24),greet:a[4].slice(0,28),msg:a[5]==='*'?DEF.msg:a[5].slice(0,140),w:+a[6]===1?1:0,ski:/^([0-9ab]{12}){1,5}$/.test(a[7]||'')?a[7]:DEF.ski,place:a[7]&&a[8]!=null?a[8].slice(0,20):DEF.place,ph:/^[\w.-]{4,160}$/.test(a[9]||'')?a[9]:'',fr:FRAMES[+a[10]]?+a[10]:0,pb:ids((a[11]||'').split(',').map(long).join(',')).join(','),sn:snTo(snOf(a[12],5))});
+/* A drawing is a short text: strokes on a 230 x 138 grid, one character for a small step. 81 is a long step, 82 starts a stroke. */
+const GW=230,GH=138,INKMAX=1500;
+const inkOut=t=>{const S=[];let x=0,y=0;for(let i=0;i<t.length;){const v=t.charCodeAt(i++)-11,g=()=>t.charCodeAt(i++)-11;if(v===82){x=g()*2;y=g()*2;S.push([[x,y]])}else{if(!S.length||v>82)return[];if(v===81){x+=g()-58;y+=g()-58}else{x+=v%9-4;y+=(v/9|0)-4}S[S.length-1].push([x,y])}if(!(x>=-9&&x<=GW+9&&y>=-9&&y<=GH+9))return[]}return S};
+const inkIn=S=>{const c=v=>String.fromCharCode(v+11),lim=(v,m)=>Math.max(0,Math.min(m,Math.round(v)));let o='';for(const s of S){let x=lim(s[0][0]/2,GW/2)*2,y=lim(s[0][1]/2,GH/2)*2;o+=c(82)+c(x/2)+c(y/2);const to=(a,b)=>{const p=lim(a,GW)-x,q=lim(b,GH)-y;if(!p&&!q)return;o+=Math.abs(p)<5&&Math.abs(q)<5?c((q+4)*9+p+4):c(81)+c(Math.max(-57,Math.min(57,p))+58)+c(Math.max(-57,Math.min(57,q))+58);x+=Math.max(-57,Math.min(57,p));y+=Math.max(-57,Math.min(57,q))};
+ for(let i=1;i<s.length;i++){const[a,b]=s[i];let[u,v]=s[i-1];const n=Math.ceil(Math.hypot(a-u,b-v));for(let k=1;k<=n;k++){const X=u+(a-u)*k/n,Y=v+(b-v)*k/n;if(Math.hypot(X-x,Y-y)>=3.7)to(X,Y)}}const z=s[s.length-1];if(s.length>1&&Math.hypot(z[0]-x,z[1]-y)>1)to(...z)}return o};
+const inkOk=t=>t&&t.length<=INKMAX+12&&/^[\x0b-\x7e]+$/.test(t)&&inkOut(t).length?t:'';
+const clean=a=>a.length<6?null:titled({s:SCENES[+a[0]]?+a[0]:0,p:PALS[+a[1]]?+a[1]:0,name:a[2].slice(0,18),to:a[3].slice(0,24),greet:a[4].slice(0,28),msg:a[5]==='*'?DEF.msg:a[5].slice(0,140),w:+a[6]===1?1:0,ski:/^([0-9ab]{12}){1,5}$/.test(a[7]||'')?a[7]:DEF.ski,place:a[7]&&a[8]!=null?a[8].slice(0,20):DEF.place,ph:/^[\w.-]{4,160}$/.test(a[9]||'')?a[9]:'',fr:FRAMES[+a[10]]?+a[10]:0,pb:ids((a[11]||'').split(',').map(long).join(',')).join(','),sn:snTo(snOf(a[12],5)),dr:inkOk(a[13])});
 const packed=c=>pack({...c,name:c.name.trim()||DEF.name,msg:c.msg.replace(/\s+/g,' ')});
 const base=()=>(self.claude||location.protocol==='file:')&&HOME.startsWith('http')?HOME:location.href.split('#')[0];
 /* Chat apps cut long links, so the page's owner stores each finished card beside the photos and the link only carries its id:
@@ -405,7 +413,8 @@ function regions(w,h,rep){const A=h-rep,wide=w/A>1.12,small=!wide&&A<470;if(wide
  const pw=Math.min(w-24,600),ph=small?(view?Math.max(215,A*.53):A*.74):Math.max(230,Math.min(A*.45,440));return{b:{x:(w-pw)/2,y:A-ph-12,w:pw,h:ph},low:small&&!view?A*.24:ph+16,right:0}}
 const inkCols=()=>{const h=(k)=>'#'+new T.Color(P().bg).lerp(new T.Color(P().acc),k).getHexString();return[h(.12),h(.72)]};
 function layout(w,h,rep,pr){const g=regions(w,h,rep);lay={w,h,rep,low:g.low,right:g.right,b:g.b};cam.aspect=w/h;const W=Math.round(w*pr),H=Math.round(h*pr);lay.H=H;rt.setSize(W,H);snap.setSize(W,H);snapAt=-9;b1.setSize(W>>2,H>>2);b2.setSize(W>>2,H>>2);b3.setSize(W>>4,H>>4);b4.setSize(W>>4,H>>4);b5.setSize(W>>2,H>>2);if(vil&&root)cross()}
-function relet(){if(!lay.b||!pen||covered())return;pen.layout(lay.b,st,inkCols(),pic&&picId===st.ph?pic:null,LD)}
+const inked=c=>({...c,ink:c.dr?inkOut(c.dr):[]});
+function relet(){if(!lay.b||!pen||covered())return;pen.layout(lay.b,inked(st),inkCols(),pic&&picId===st.ph?pic:null,LD)}
 function loadPic(){if(!st.ph){pic=null;picId='';return}if(picId===st.ph)return;const id=st.ph,im=new Image();picId=id;pic=null;im.onload=()=>{if(st.ph===id){pic=im;relet()}};im.onerror=()=>{if(st.ph===id&&!view)$('note').textContent='The photo could not be loaded.'};setSrc(im,id)}
 /* photobook: pictures by id, the album in the letter's place, before the letter itself */
 const album=window.Book&&Book(),pics={};// bk: album on screen. dropAt: when the letter slips out of it. letAt: when the letter starts to open. written: it was already finished once
@@ -413,7 +422,7 @@ let bk=0,bkK=0,bkAt=0,dropAt=-1,letAt=Infinity,written=false;
 const src=id=>window.__blob?window.__blob(id):'/_blob/'+id;
 function loadBook(){for(const id of ids(st.pb))if(!pics[id]){const o=pics[id]={im:new Image()};o.im.onload=()=>{o.ok=1;rebook()};o.im.onerror=()=>{o.bad=1;rebook()};setSrc(o.im,id)}rebook()}
 const bookPics=()=>ids(st.pb).map(i=>pics[i]).filter(o=>o&&!o.bad).map(o=>o.ok?o.im:undefined);
-function rebook(){if(!album)return;const L=bookPics();if(!L.length&&(bk||letAt===Infinity&&vil&&root&&J>END()))toLetter();$('album').hidden=!L.length;if(lay.b&&L.length&&!covered()){const p=P(),d=k=>'#'+new T.Color(p.o1).lerp(new T.Color('#000000'),k).getHexString();album.layout(lay.b,L,st.greet.trim()||DEF.greet,{ink:inkCols()[1],lea:d(.62),lea2:d(.4)},LD)}bookUi()}
+function rebook(){if(!album)return;const L=bookPics();if(!L.length&&(bk||letAt===Infinity&&vil&&root&&J>END()))toLetter();$('album').hidden=!L.length;if(lay.b&&L.length&&!covered()){const p=P(),d=k=>'#'+new T.Color(p.o1).lerp(new T.Color('#000000'),k).getHexString();album.layout(lay.b,L,PEEK,{ink:inkCols()[1],lea:d(.62),lea2:d(.4)},LD)}bookUi()}
 const FALL=2;
 function setBook(){if(!bookPics().length)return;if(letAt<J)written=true;album.open();bkAt=J;bk=1;dropAt=-1;letAt=Infinity;letT=1;letK=Math.max(letK,.99);if(ac&&!calm)bells();bookUi()}
 function letFall(){if(!bk||dropAt>=0)return;if(calm){bk=0;letAt=-1e3}else{dropAt=J;letAt=J+FALL;rustle()}bookUi()}
@@ -530,7 +539,7 @@ function paint(){const p=P(),r=document.documentElement.style;for(const[k,v]of O
  const cover=view&&!opened;if(view)letT=1;$('cover').hidden=!cover;$('cTitle').textContent=(st.to?st.to+', a':'A')+' Christmas surprise from '+(st.name||DEF.name);
  for(const q of['.top','.low'])$('stage').querySelector(q).style.visibility=cover?'hidden':'';loadPic();loadBook();$('sound').hidden=cover;
  document.body.className=view?'view'+(opened?' opened':''):'';$('stage').classList.toggle('cov',cover);$('hint').textContent=(st.to?st.to+', f':'F')+'ollow the star';
- for(const[q,v]of[['worlds',st.w],['scenes',st.s],['frames',st.fr]])document.querySelectorAll('#'+q+' button').forEach((b,i)=>b.setAttribute('aria-pressed',i===v));$('people').hidden=!st.w;$('greets').firstChild&&($('greets').firstChild.textContent=st.w?PEEK:XMAS);$('frameBox').hidden=!st.ph;$('photoDrop').hidden=!st.ph;$('photoLbl').firstChild.textContent=st.ph?'Change photo':'Choose a photo';document.querySelectorAll('#pals button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.p));
+ for(const[q,v]of[['worlds',st.w],['scenes',st.s],['frames',st.fr]])document.querySelectorAll('#'+q+' button').forEach((b,i)=>b.setAttribute('aria-pressed',i===v));$('people').hidden=!st.w;$('greets').firstChild&&($('greets').firstChild.hidden=!!st.w);$('frameBox').hidden=!st.ph;$('photoDrop').hidden=!st.ph;$('photoLbl').firstChild.textContent=st.ph?'Change photo':'Choose a photo';document.querySelectorAll('#pals button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.p));
  if(!view){waHref();presave();$('link').hidden=true;$('note').textContent='';try{localStorage.setItem('wish',JSON.stringify(st))}catch{}}}
 const waHref=()=>$('wa').href='https://wa.me/?text='+encodeURIComponent(`🎄 A Christmas surprise from ${st.name.trim()||DEF.name}. Tap the star: ${linkFor(st)}`);
 // make the short link ready while the send buttons are in sight, so that they work on the first tap
@@ -538,12 +547,26 @@ let preT=0,sendSeen=false,waOk='';function presave(){clearTimeout(preT);if(!stor
 new IntersectionObserver(e=>{sendSeen=e[e.length-1].isIntersecting;presave()}).observe($('wa'));
 async function ready(){if(cards.has(packed(st)))return true;$('note').textContent='Getting your link ready…';await limit(storeReady,8000).catch(()=>{});const ok=await saveCard(st);waHref();return ok||!store}
 $('wa').addEventListener('click',async e=>{const k=packed(st);if(!store||cards.has(k)||waOk===k)return;e.preventDefault();const ok=await ready();waOk=k;$('note').textContent=ok?'Your link is ready. Tap Send on WhatsApp once more.':'The short link could not be made, so this card has a long link that WhatsApp may cut off. Try again in a moment.'});
-const fill=()=>{drawSkiers();thumbs();for(const k of['name','to','greet','msg','place'])$(k).value=st[k]};
+/* the pad: strokes in grid units, turned into st.dr after each one */
+const pad=$('pad');let ink=[],inkCur=null,inkId=null,inkT=0;
+function drawPad(){const w=pad.clientWidth;if(!w)return;const d=Math.min(devicePixelRatio||1,2),W=Math.round(w*d),H=Math.round(w*d*GH/GW);if(pad.width!==W||pad.height!==H){pad.width=W;pad.height=H}const q=pad.getContext('2d'),k=W/GW;q.setTransform(k,0,0,k,0,0);q.clearRect(0,0,GW,GH);q.strokeStyle='rgba(134,84,28,.22)';q.lineWidth=.6;for(let y=GH*.25;y<GH-9;y+=GH*.215){q.beginPath();q.moveTo(12,y);q.lineTo(GW-12,y);q.stroke()}
+ q.strokeStyle=q.fillStyle='#22264f';q.lineWidth=2;q.lineCap=q.lineJoin='round';for(const s of[...ink,...(inkCur?[inkCur]:[])]){q.beginPath();if(s.length<2){q.arc(s[0][0],s[0][1],1.3,0,7);q.fill();continue}q.moveTo(...s[0]);for(let i=1;i<s.length-1;i++)q.quadraticCurveTo(...s[i],(s[i][0]+s[i+1][0])/2,(s[i][1]+s[i+1][1])/2);q.lineTo(...s[s.length-1]);q.stroke()}
+ $('inkUndo').disabled=$('inkClear').disabled=$('inkPlay').disabled=!ink.length}
+const inkAt=e=>{const b=pad.getBoundingClientRect();return[Math.max(1,Math.min(GW-1,(e.clientX-b.left)/b.width*GW)),Math.max(1,Math.min(GH-1,(e.clientY-b.top)/b.height*GH))]};
+function inkSave(no=''){st.dr=inkIn(ink);if(st.dr&&st.msg===DEF.msg){st.msg='';$('msg').value=''}paint();drawPad();$('inkNo').textContent=no||(st.dr.length>INKMAX*.8?'There is only a little room left.':'');clearTimeout(inkT);inkT=setTimeout(()=>{relet();letT=1;settle()},500)}
+pad.addEventListener('pointerdown',e=>{if(inkId!==null||e.button)return;e.preventDefault();inkId=e.pointerId;try{pad.setPointerCapture(inkId)}catch{}inkCur=[inkAt(e)];drawPad()});
+pad.addEventListener('pointermove',e=>{if(e.pointerId!==inkId)return;for(const v of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const p=inkAt(v),l=inkCur[inkCur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>.7)inkCur.push(p)}drawPad()});
+const inkEnd=e=>{if(e.pointerId!==inkId)return;inkId=null;const s=inkCur;inkCur=null;if(!s)return;ink.push(s);let no='';if(inkIn(ink).length>INKMAX){ink.pop();no='The page is full, so that last line did not fit. Undo or clear something to go on.'}inkSave(no)};
+pad.addEventListener('pointerup',inkEnd);pad.addEventListener('pointercancel',inkEnd);
+$('inkUndo').onclick=()=>{ink.pop();inkSave()};$('inkClear').onclick=()=>{ink=[];inkSave()};
+$('inkPlay').onclick=()=>{clearTimeout(inkT);relet();if(R&&root)calm?settle():go(END()+.2+pen.OPEN-.7)};
+new ResizeObserver(drawPad).observe(pad);
+const fill=()=>{ink=st.dr?inkOut(st.dr):[];$('inkNo').textContent='';drawPad();drawSkiers();thumbs();for(const k of['name','to','greet','msg','place'])$(k).value=st[k]};
 $('scenes').innerHTML=SCENES.map(s=>`<button type="button">${s}</button>`).join('');
 $('pals').innerHTML=PALS.map(p=>`<button type="button"><i style="background:linear-gradient(135deg,${p.bg2} 50%,${p.o1} 50%)"></i>${p.n}</button>`).join('');
 $('worlds').innerHTML=WORLDS.map(s=>`<button type="button">${s}</button>`).join('');
 $('frames').innerHTML=FRAMES.map(f=>`<button type="button"><i style="background:${f[1]}"></i>${f[0]}</button>`).join('');
-document.querySelectorAll('#worlds button').forEach((b,i)=>b.onclick=()=>{st.w=i;titled(st);fill();paint();build();rebook();go()});
+document.querySelectorAll('#worlds button').forEach((b,i)=>b.onclick=()=>{st.w=i;if(!i&&!st.greet.trim())st.greet=XMAS;titled(st);fill();paint();build();rebook();go()});
 document.querySelectorAll('#frames button').forEach((b,i)=>b.onclick=()=>{st.fr=i;paint();relet();letT=1;settle()});
 /* skiers: one row of tabs, then everything about the one you picked */
 let who=0;const ROWS=[['size','Who','size'],['jacket','Jacket','colors'],['trim','Second colour','colors'],['look','Jacket pattern','look'],['legs','Trousers','colors'],['hat','On the head','hat'],['hatc','Hat or helmet colour','colors'],['skin','Skin','skin'],['cut','Hair and beard','cut'],['hairc','Hair colour','hair'],['ride','Rides','ride'],['ridec','Ski or board colour','colors']];
@@ -583,13 +606,13 @@ let waiting='';
 async function openCard(h){waiting=h;show({...DEF},true);$('cTitle').textContent='A Christmas surprise';$('cover').lastChild.textContent='One moment…';try{const c=unpack(await limit(readCard(h),20000));if(waiting!==h)return;if(!c)throw 0;waiting='';$('cover').lastChild.textContent='Tap the star';show(c,true)}catch{if(waiting===h)$('cover').lastChild.textContent='The card could not be loaded. Tap to try again.'}}
 const isCard=h=>/^#?card[jps][0-9A-Za-z]{4,40}$/.test(h);
 $('cover').onclick=()=>{if(waiting){if(/again/.test($('cover').lastChild.textContent))openCard(waiting);return}opened=true;J=0;paint();build();rebook();if(R)go();if(!ac)play();$('stage').focus?.()};
-$('rForm').onsubmit=e=>{e.preventDefault();const n=$('rName').value.trim();if(!n)return;stop();$('rName').value='';history.replaceState?.(null,'',location.pathname+location.search);show({...st,name:n,to:'',ph:'',pb:'',sn:''},false,'end');testing=false};
+$('rForm').onsubmit=e=>{e.preventDefault();const n=$('rName').value.trim();if(!n)return;stop();$('rName').value='';history.replaceState?.(null,'',location.pathname+location.search);show({...st,name:n,to:'',ph:'',pb:'',sn:'',dr:''},false,'end');testing=false};
 addEventListener('hashchange',()=>{if(isCard(location.hash))return openCard(location.hash);waiting='';const c=unpack(location.hash);if(c)show(c,true)});
 
 /* picture */
 function picture(){const w=1080,h=1350,c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d'),ff='"Titan One",sans-serif';
  const j0=J,k0=letK,l0=lay,z=2.3,p2=Letter();still=true;J=Math.max(J,END()+20);letK=1;R.setPixelRatio(1);R.setSize(w,h,false);layout(w/z,h/z,0,z);lay.H=h;draw(0);q.drawImage(R.domElement,0,0);
- p2.layout(lay.b,st,inkCols(),pic&&picId===st.ph?pic:null,z);q.setTransform(z,0,0,z,0,0);tags(q,z);p2.draw(q,999,2,[0,0],1,true);still=false;J=j0;letK=k0;size();return c}
+ p2.layout(lay.b,inked(st),inkCols(),pic&&picId===st.ph?pic:null,z);q.setTransform(z,0,0,z,0,0);tags(q,z);p2.draw(q,999,2,[0,0],1,true);still=false;J=j0;letK=k0;size();return c}
 $('again').onclick=()=>{go();stop();play()};
 
 const canSave=save=>{$('save').hidden=false;$('save').onclick=()=>picture().toBlob(async b=>{try{await save('christmas-wish.png',b);$('note').textContent='Picture ready.'}catch{$('note').textContent='The picture was not saved.'}},'image/png')};
@@ -598,7 +621,7 @@ function boot(d){try{start3D()}catch{$('stage').dataset.flat=1;$('note').textCon
  if(self.claude?.use)self.claude.use('downloads').then(x=>x&&R&&canSave((n,b)=>x.save({filename:n,data:b}))).catch(()=>{});
  else if(R)canSave(async(n,b)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)});
  const c=unpack(location.hash);let s=d&&d.st;if(!s)try{s=JSON.parse(localStorage.getItem('wish'))}catch{}
- const old=s&&typeof s==='object'?clean([s.s,s.p,s.name,s.to,s.greet,s.msg,s.w,s.ski,s.place,s.ph,s.fr,s.pb,s.sn].map(x=>String(x??''))):null;
+ const old=s&&typeof s==='object'?clean([s.s,s.p,s.name,s.to,s.greet,s.msg,s.w,s.ski,s.place,s.ph,s.fr,s.pb,s.sn,s.dr].map(x=>String(x??''))):null;
  if(isCard(location.hash)&&!(d&&d.st&&!d.view))openCard(location.hash);else if(c&&!(d&&d.st&&!d.view))show(c,true);else show(old||{...DEF},false);
  document.fonts?.load('30px "Great Vibes"').then(relet).catch(()=>{});document.fonts?.ready.then(()=>{size()})}
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({st,view}));
