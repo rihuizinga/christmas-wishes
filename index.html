@@ -75,7 +75,7 @@ button,.btn{min-height:44px;border-radius:12px;border:2px solid var(--line);back
 <style>
 #panel{background:var(--paper);padding:22px 16px 40px}
 #panel>div{max-width:560px;margin:auto;display:grid;gap:18px}
-#words,#skRows,#people,#photoBox{display:grid;gap:18px}#inkBox,#sigBox{display:grid;gap:10px}#sigBox[hidden]{display:none}#inkBox .row,#sigBox .row{margin:0}#inkBox button:disabled,#sigBox button:disabled{opacity:.45;cursor:default}#inkNo:empty,#sigNo:empty{display:none}#inkPad,#sigPad{display:block;width:100%;aspect-ratio:5/3;border:2px solid var(--line);border-radius:12px;background:#f3e3bb;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#sigPad{aspect-ratio:230/72}#people{gap:14px}#skRows{gap:12px}#frameBox{margin-top:0}
+#words,#skRows,#people,#photoBox{display:grid;gap:18px}#inkBox,#sigBox,#recBox{display:grid;gap:10px}#recBox .row{margin:0}#recBox button:disabled{opacity:.45;cursor:default}#recNo:empty{display:none}#recGo{display:inline-flex;align-items:center;gap:9px}#recGo i{width:13px;height:13px;border-radius:50%;background:#d3202f;flex:none}#recGo[data-on='1']{background:#b3132a;border-color:#b3132a;color:#fff}#recGo[data-on='1'] i{background:#fff;border-radius:3px}#sigBox[hidden]{display:none}#inkBox .row,#sigBox .row{margin:0}#inkBox button:disabled,#sigBox button:disabled{opacity:.45;cursor:default}#inkNo:empty,#sigNo:empty{display:none}#inkPad,#sigPad{display:block;width:100%;aspect-ratio:5/3;border:2px solid var(--line);border-radius:12px;background:#f3e3bb;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#sigPad{aspect-ratio:230/72}#people{gap:14px}#skRows{gap:12px}#frameBox{margin-top:0}
 #panel b{font-weight:800;display:block}.dots button{width:44px;min-height:44px;padding:0;border-radius:50%;border:3px solid var(--paper);box-shadow:0 0 0 2px var(--line)}.row.dots button[aria-pressed=true]{border-color:var(--paper);box-shadow:0 0 0 3px var(--accent)}
 #bookBox{display:grid;gap:12px}#thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}#thumbs button{padding:0;min-height:0;aspect-ratio:1;overflow:hidden;position:relative;background:var(--line)}#thumbs img{width:100%;height:100%;object-fit:cover;display:block}#thumbs button[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:2px}#thumbs i{position:absolute;left:4px;bottom:4px;min-width:20px;height:20px;border-radius:10px;background:var(--paper);color:var(--ink);font:800 12px/20px inherit;font-style:normal;text-align:center}#thumbs:empty,#bookTools[hidden]{display:none}
 #photosLbl{display:inline-grid;place-items:center;position:relative;overflow:hidden}#photos{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer}#photosLbl:focus-within{outline:3px solid var(--accent);outline-offset:2px}#photosLbl[hidden]{display:none}
@@ -120,6 +120,7 @@ fieldset{border:0;margin:0;padding:0}
   <div id="inkBox"><b id="inkT">Write or draw it yourself</b><p class="hint">Use your finger, a pen or the mouse. The magic pen writes it in your letter, in your own handwriting.</p><canvas id="inkPad" class="pad" role="img" aria-labelledby="inkT"></canvas><div class="row"><button type="button" id="inkUndo">Undo</button><button type="button" id="inkClear">Clear</button><button type="button" id="inkPlay">Watch the pen write it</button></div><p class="hint" id="inkNo" role="status"></p></div>
   <div class="row" style="margin:0"><button type="button" id="signed">Signed by you</button></div>
   <div id="sigBox"><b id="sigT">Write your own signature</b><p class="hint">The pen signs the letter with it. Leave this empty and it writes your name for you.</p><canvas id="sigPad" class="pad" role="img" aria-labelledby="sigT"></canvas><div class="row"><button type="button" id="sigUndo">Undo</button><button type="button" id="sigClear">Clear</button><button type="button" id="sigPlay">Watch the pen sign it</button></div><p class="hint" id="sigNo" role="status"></p></div>
+  <div id="recBox"><b>Record your message</b><p class="hint">Say or shout it together, in up to 5 seconds. It plays when you all arrive at the end. "Merry Christmas!" works best when everyone yells.</p><div class="row"><button type="button" id="recGo"><i aria-hidden="true"></i><span>Record</span></button><button type="button" id="recPlay">Listen</button><button type="button" id="recDel">Remove</button></div><p class="hint" id="recNo" role="status"></p></div>
   <div id="photoBox" hidden><b>Your picture, framed in the letter</b><div class="row"><label class="btn" id="photoLbl" for="photo">Choose a photo<input type="file" id="photo" accept="image/*"></label><button type="button" id="photoDrop" hidden>Remove photo</button></div><div id="frameBox" hidden><b>Frame</b><div class="row sw" id="frames"></div></div><p class="hint">The photo is stored with this page. Anyone you send the card to can see it.</p></div>
   </div>
   <div id="bookBox" hidden><b>Photo album (up to 10 pictures)</b><p class="hint">At the end of the journey the album opens and turns its pages. Then your letter falls out of the last page.</p><div id="thumbs"></div><div class="row" id="bookTools" hidden><button type="button" id="bBack">Move earlier</button><button type="button" id="bOn">Move later</button><button type="button" id="bDrop">Remove</button></div><div class="row"><label class="btn" id="photosLbl" for="photos"><span>Add pictures</span><input type="file" id="photos" accept="image/*" multiple></label></div><p class="hint" id="bookNo" role="status"></p></div>
@@ -135,6 +136,7 @@ fieldset{border:0;margin:0;padding:0}
 <script src="letter.js"></script>
 <script src="book.js"></script>
 <script src="sound.js"></script>
+<script src="voice.js"></script>
 <script>
 {
 // The public address of this page. Used for links when it runs inside Claude; anywhere else the page uses its own address.
@@ -150,7 +152,7 @@ const XMAS='Merry Christmas',PEEK='A peek into our holidays';// PEEK is the titl
 const titled=c=>{if(c.w&&[XMAS,PEEK].some(t=>t.toLowerCase()===c.greet.trim().toLowerCase()))c.greet='';return c};
 const GREETS=['Merry Christmas','Frohe Weihnachten','Fijne kerstdagen','Joyeux Noël','Feliz Navidad','Buon Natale'];
 const WORLDS=['Santa’s village','Skiing at Fanningberg'],FRAMES=[['Old gold','#c98a24'],['Dark wood','#5a2c14'],['Silver','#aab6c4']],SK=window.SkiKit||{start:[],max:4};
-const DEF={w:0,ski:SK.start.join(''),place:'Fanningberg',ph:'',fr:0,pb:'',sn:'',dr:'',ns:'',sg:'',s:0,p:0,name:'Anna',to:'',greet:'Merry Christmas',msg:'Wishing you warm rooms, good food and the people you love close by.'};
+const DEF={w:0,ski:SK.start.join(''),place:'Fanningberg',ph:'',fr:0,pb:'',sn:'',dr:'',ns:'',sg:'',au:'',s:0,p:0,name:'Anna',to:'',greet:'Merry Christmas',msg:'Wishing you warm rooms, good food and the people you love close by.'};
 let st={...DEF}, view=false, opened=true;
 
 /* ---- the whole card travels inside the link, as letters and digits ---- */
@@ -162,16 +164,18 @@ const short=i=>{if(!/^[0-9a-f]{32}$/.test(i))return i;let n=BigInt('0x'+i),o='';
 const snOf=(s,n)=>{const a=String(s||'').split('|');return[...Array(n)].map((_,i)=>{const m=/^([0-9ab])(.*)$/.exec(a[i]||'');return m?{c:parseInt(m[1],36),t:m[2].slice(0,12)}:{c:i%2?6:0,t:''}})},snTo=L=>L.some(x=>x.t.trim())?L.map(x=>x.c.toString(36)+x.t.replace(/[|\n]/g,'')).join('|'):'';
 const plain=c=>c.ski===DEF.ski&&c.place===DEF.place;
 const extras=c=>{const e=[c.w||'',c.w&&!plain(c)?c.ski:'',c.w&&!plain(c)?c.place:'',c.ph,c.fr||'',ids(c.pb).map(short).join(','),c.w?c.sn:'',c.dr,c.ns,c.sg];while(e.length&&!e[e.length-1])e.pop();return e};
-const pack=c=>{let n=1n;for(const b of new TextEncoder().encode([c.s,c.p,c.name,c.to,c.greet,c.msg===DEF.msg?'*':c.msg,...extras(c)].join('\n')))n=n*256n+BigInt(b);let o='';while(n){o=AB[Number(n%62n)]+o;n/=62n}return'wish'+o};
-const unpack=h=>{try{const m=/^#?wish-?([0-9A-Za-z]{4,6000})$/.exec(h);if(!m)return null;let n=0n;for(const c of m[1])n=n*62n+BigInt(AB.indexOf(c));const b=[];while(n>1n){b.unshift(Number(n%256n));n/=256n}
- return clean(new TextDecoder().decode(new Uint8Array(b)).split('\n'))}catch{return null}};
+const b64=b=>btoa(String.fromCharCode(...b)),un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const auOk=t=>{try{return t&&t.length<=8000&&un64(t)[0]===1?t:''}catch{return''}};
+const pack=c=>{let n=1n;for(const b of[...new TextEncoder().encode([c.s,c.p,c.name,c.to,c.greet,c.msg===DEF.msg?'*':c.msg,...extras(c)].join('\n').replace(/\0/g,'')),...(c.au?[0,...un64(c.au)]:[])])n=n*256n+BigInt(b);let o='';while(n){o=AB[Number(n%62n)]+o;n/=62n}return'wish'+o};
+const unpack=h=>{try{const m=/^#?wish-?([0-9A-Za-z]{4,14000})$/.exec(h);if(!m)return null;let n=0n;for(const c of m[1])n=n*62n+BigInt(AB.indexOf(c));const b=[];while(n>1n){b.unshift(Number(n%256n));n/=256n}
+ const z=b.indexOf(0),c=clean(new TextDecoder().decode(new Uint8Array(z<0?b:b.slice(0,z))).split('\n'));if(c&&z>0)c.au=auOk(b64(b.slice(z+1)));return c}catch{return null}};
 /* A drawing is a short text: strokes on a 230 x 138 grid, one character for a small step. 81 is a long step, 82 starts a stroke. */
 const GW=230,GH=138,INKMAX=1500;
 const inkOut=t=>{const S=[];let x=0,y=0;for(let i=0;i<t.length;){const v=t.charCodeAt(i++)-11,g=()=>t.charCodeAt(i++)-11;if(v===82){x=g()*2;y=g()*2;S.push([[x,y]])}else{if(!S.length||v>82)return[];if(v===81){x+=g()-58;y+=g()-58}else{x+=v%9-4;y+=(v/9|0)-4}S[S.length-1].push([x,y])}if(!(x>=-9&&x<=GW+9&&y>=-9&&y<=GH+9))return[]}return S};
 const inkIn=S=>{const c=v=>String.fromCharCode(v+11),lim=(v,m)=>Math.max(0,Math.min(m,Math.round(v)));let o='';for(const s of S){let x=lim(s[0][0]/2,GW/2)*2,y=lim(s[0][1]/2,GH/2)*2;o+=c(82)+c(x/2)+c(y/2);const to=(a,b)=>{const p=lim(a,GW)-x,q=lim(b,GH)-y;if(!p&&!q)return;o+=Math.abs(p)<5&&Math.abs(q)<5?c((q+4)*9+p+4):c(81)+c(Math.max(-57,Math.min(57,p))+58)+c(Math.max(-57,Math.min(57,q))+58);x+=Math.max(-57,Math.min(57,p));y+=Math.max(-57,Math.min(57,q))};
  for(let i=1;i<s.length;i++){const[a,b]=s[i];let[u,v]=s[i-1];const n=Math.ceil(Math.hypot(a-u,b-v));for(let k=1;k<=n;k++){const X=u+(a-u)*k/n,Y=v+(b-v)*k/n;if(Math.hypot(X-x,Y-y)>=3.7)to(X,Y)}}const z=s[s.length-1];if(s.length>1&&Math.hypot(z[0]-x,z[1]-y)>1)to(...z)}return o};
 const inkOk=t=>t&&t.length<=INKMAX+12&&/^[\x0b-\x7e]+$/.test(t)&&inkOut(t).length?t:'';
-const clean=a=>a.length<6?null:titled({s:SCENES[+a[0]]?+a[0]:0,p:PALS[+a[1]]?+a[1]:0,name:a[2].slice(0,18),to:a[3].slice(0,24),greet:a[4].slice(0,28),msg:a[5]==='*'?DEF.msg:a[5].slice(0,140),w:+a[6]===1?1:0,ski:/^([0-9ab]{12}){1,5}$/.test(a[7]||'')?a[7]:DEF.ski,place:a[7]&&a[8]!=null?a[8].slice(0,20):DEF.place,ph:/^[\w.-]{4,160}$/.test(a[9]||'')?a[9]:'',fr:FRAMES[+a[10]]?+a[10]:0,pb:ids((a[11]||'').split(',').map(long).join(',')).join(','),sn:snTo(snOf(a[12],5)),dr:inkOk(a[13]),ns:a[14]==='1'?'1':'',sg:inkOk(a[15])});
+const clean=a=>a.length<6?null:titled({s:SCENES[+a[0]]?+a[0]:0,p:PALS[+a[1]]?+a[1]:0,name:a[2].slice(0,18),to:a[3].slice(0,24),greet:a[4].slice(0,28),msg:a[5]==='*'?DEF.msg:a[5].slice(0,140),w:+a[6]===1?1:0,ski:/^([0-9ab]{12}){1,5}$/.test(a[7]||'')?a[7]:DEF.ski,place:a[7]&&a[8]!=null?a[8].slice(0,20):DEF.place,ph:/^[\w.-]{4,160}$/.test(a[9]||'')?a[9]:'',fr:FRAMES[+a[10]]?+a[10]:0,pb:ids((a[11]||'').split(',').map(long).join(',')).join(','),sn:snTo(snOf(a[12],5)),dr:inkOk(a[13]),ns:a[14]==='1'?'1':'',sg:inkOk(a[15]),au:''});
 const packed=c=>pack({...c,name:c.name.trim()||DEF.name,msg:c.msg.replace(/\s+/g,' ')});
 const base=()=>(self.claude||location.protocol==='file:')&&HOME.startsWith('http')?HOME:location.href.split('#')[0];
 /* Chat apps cut long links, so the page's owner stores each finished card beside the photos and the link only carries its id:
@@ -529,7 +533,7 @@ function start3D(){
  let grab=null;const up=()=>{if(dn&&grab){if(mv<8)flip(album.side(grab[0]));else if(Math.abs(grab[1])>30)flip(grab[1]<0?1:-1);dn=grab=null;return}if(dn&&mv<8)poke();if(dn&&mv>=8&&Math.abs(spin.ty-dn[2])>.5)stir(.5);dn=null;setTimeout(()=>{if(!dn){spin.ty=Math.round(spin.ty/6.2832)*6.2832;spin.tx=0}},2600)};
  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',()=>dn=null);
  new ResizeObserver(size).observe($('stage'));requestAnimationFrame(loop)}
-function poke(){if(sh.on)return shaken();stir();if(root&&!covered()&&J>END()){vil.cheer(calm?4:performance.now()/1000%4000);bells();sfx?.cheer()}}
+function poke(){if(sh.on)return shaken();stir();if(root&&!covered()&&J>END()){vil.cheer(calm?4:performance.now()/1000%4000);bells();sfx?.cheer(voiceOf())}}
 
 /* ---- music box: Stille Nacht (Gruber, 1818) ---- */
 let ac=null,timer=0,sfx=null;
@@ -545,7 +549,7 @@ function chime(){if(!ac)return;const n=[2093,2349,2637,3136,3520,4186];ping(n[Ma
 function arrive(){bells();if(ac)[1046.5,1318.5,1568,2093].forEach((f,i)=>ping(f,ac.currentTime+.5+i*.11,.09));stir(.5)}
 /* the sound effects follow the journey frame by frame */
 const sv=typeof THREE==='undefined'?null:new THREE.Vector3();
-function sounds(){if(!ac||!vil)return;const mu=J<tx-.3?1:0;if(mu!==ac.muOn){ac.muOn=mu;ac.mu.gain.setTargetAtTime(mu,ac.currentTime,mu?.05:.45)}if(!sfx)return;const e=J-letAt;sfx.step({J,N:END(),tx,ski:vil.ski,vil,V:sv,open:J>END(),bk:bk&&!calm,page:album?album.page:0,turning:!!album&&album.turning,drop:bk?dropAt:-1,letE:written||calm||bk?-1:e,ink:written||calm||bk||!pen?0:pen.speed(e),done:!calm&&!bk&&letAt<Infinity&&!!pen&&J>LT()+pen.total+.5,all:()=>vil.cheer(performance.now()/1000%4000)})}
+function sounds(){if(!ac||!vil)return;const mu=J<tx-.3?1:0;if(mu!==ac.muOn){ac.muOn=mu;ac.mu.gain.setTargetAtTime(mu,ac.currentTime,mu?.05:.45)}if(!sfx)return;const e=J-letAt;sfx.step({J,N:END(),tx,ski:vil.ski,vil,V:sv,open:J>END(),bk:bk&&!calm,page:album?album.page:0,turning:!!album&&album.turning,drop:bk?dropAt:-1,letE:written||calm||bk?-1:e,ink:written||calm||bk||!pen?0:pen.speed(e),done:!calm&&!bk&&letAt<Infinity&&!!pen&&J>LT()+pen.total+.5,voice:voiceOf(),all:()=>vil.cheer(performance.now()/1000%4000)})}
 document.addEventListener('visibilitychange',()=>document.hidden&&sfx?.quiet());
 function stop(){sfx=null;clearTimeout(timer);ac&&ac.close();ac=null;snd()}
 function snd(){$('sound').setAttribute('aria-pressed',!!ac);$('sound').setAttribute('aria-label',ac?'Turn sound off':'Turn sound on');$('sound').style.opacity=ac?1:.75}
@@ -565,7 +569,24 @@ const waHref=()=>$('wa').href='https://wa.me/?text='+encodeURIComponent(`🎄 A 
 let preT=0,sendSeen=false,waOk='';function presave(){clearTimeout(preT);if(!store||view||!sendSeen||cards.has(packed(st)))return;preT=setTimeout(()=>saveCard(st).then(waHref),1500)}
 new IntersectionObserver(e=>{sendSeen=e[e.length-1].isIntersecting;presave()}).observe($('wa'));
 async function ready(){if(cards.has(packed(st)))return true;$('note').textContent='Getting your link ready…';await limit(storeReady,8000).catch(()=>{});const ok=await saveCard(st);waHref();return ok||!store}
-$('wa').addEventListener('click',async e=>{const k=packed(st);if(!store||cards.has(k)||waOk===k)return;e.preventDefault();const ok=await ready();waOk=k;$('note').textContent=ok?'Your link is ready. Tap Send on WhatsApp once more.':'The short link could not be made, so this card has a long link that WhatsApp may cut off. Try again in a moment.'});
+$('wa').addEventListener('click',async e=>{if(st.au&&navigator.share&&matchMedia('(pointer:coarse)').matches){e.preventDefault();try{await navigator.share({text:decodeURIComponent($('wa').href.split('?text=')[1])});$('note').textContent=''}catch(x){if(x.name!=='AbortError')$('note').textContent='That did not work. Tap Copy link and paste it into the chat.'}return}const k=packed(st);if(!store||cards.has(k)||waOk===k)return;e.preventDefault();const ok=await ready();waOk=k;$('note').textContent=ok?'Your link is ready. Tap Send on WhatsApp once more.':'The short link could not be made, so this card has a long link that WhatsApp may cut off. Try again in a moment.'});
+/* the recorder: up to five seconds, packed small enough for the link. What you hear with Listen is what your friends hear. */
+let say=null,sayK='',rec=null,lis=null;
+const voiceOf=()=>{if(st.au!==sayK){sayK=st.au;try{say=st.au?Voice.dec(un64(st.au)):null}catch{say=null}}return say};
+function recUi(no){const on=!!rec;$('recGo').dataset.on=on?1:0;if(!on)$('recGo').lastChild.textContent=st.au?'Record again':'Record';$('recPlay').disabled=$('recDel').disabled=on||!st.au;if(no!==undefined)$('recNo').textContent=no}
+const recHint='Your recording travels inside the link, so the link gets long. Send it to yourself first to check that it works in your chat app.';
+async function recGo(){if(rec){rec.stop?.();return}
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return recUi('This browser cannot record. Try Safari or Chrome on your phone.');
+ stop();lis?.stop();const me=rec={};recUi('');$('recGo').lastChild.textContent='Allow the microphone…';let mic;
+ try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}catch(e){rec=null;return recUi(e.name==='NotFoundError'?'No microphone was found on this device.':'The microphone is blocked. Allow it for this page in your browser settings, then try again.')}
+ try{const parts=[],m=new MediaRecorder(mic),end=new Promise((a,b)=>{m.onstop=a;m.onerror=b});m.ondataavailable=e=>e.data.size&&parts.push(e.data);m.start();let left=5;const show=()=>{$('recGo').lastChild.textContent='Stop ('+left+')'};show();const tick=setInterval(()=>{left--;if(left<1)me.stop();else show()},1000);me.stop=()=>{clearInterval(tick);me.stop=null;$('recGo').lastChild.textContent='Saving…';if(m.state!=='inactive')m.stop()};await end;clearInterval(tick);
+  const c=new(window.AudioContext||window.webkitAudioContext)(),d=await new Blob(parts,{type:m.mimeType}).arrayBuffer(),b=await new Promise((a,z)=>{const p=c.decodeAudioData(d,a,z);p&&p.catch&&p.catch(z)}),x=new Float32Array(b.length);for(let i=0;i<b.numberOfChannels;i++){const q=b.getChannelData(i);for(let j=0;j<x.length;j++)x[j]+=q[j]/b.numberOfChannels}c.close();
+  const y=Voice.tidy(x,b.sampleRate);rec=null;if(!y||y.length<b.sampleRate*.25)return recUi('I could not hear anything. Hold your phone closer and try again.');
+  const o=Voice.enc(y,b.sampleRate,Math.min(1100,3600/(y.length/b.sampleRate)));st.au=b64(o);voiceOf();paint();recUi(recHint);listen()}
+ catch(e){console.info('recording',e);rec=null;recUi('The recording did not work. Please try again.')}
+ finally{mic.getTracks().forEach(t=>t.stop())}}
+function listen(){const d=voiceOf();if(!d)return;lis?.stop();try{const c=new(window.AudioContext||window.webkitAudioContext)(),b=c.createBuffer(1,d.length,24000),q=c.createBufferSource();b.getChannelData(0).set(d);q.buffer=b;q.connect(c.destination);const me=lis={stop(){if(lis===me)lis=null;try{q.stop()}catch{}c.close().catch(()=>{})}};q.onended=()=>lis===me&&me.stop();q.start()}catch{}}
+$('recGo').onclick=recGo;$('recPlay').onclick=listen;$('recDel').onclick=()=>{lis?.stop();st.au='';voiceOf();paint();recUi('')};
 $('signed').onclick=()=>{st.ns=st.ns?'':'1';paint();relet();letT=1;settle()};
 /* the pads: strokes in grid units, turned into st[key] after each one. One for the letter (ink), one for the signature (sig). */
 function mkPad(id,key,gh,max,then){const el=n=>$(id+n),pad=el('Pad');let S=[],cur=null,pid=null,T=0;
@@ -582,7 +603,7 @@ function mkPad(id,key,gh,max,then){const el=n=>$(id+n),pad=el('Pad');let S=[],cu
  if(el('Play'))el('Play').onclick=()=>{clearTimeout(T);relet();if(R&&root)calm?settle():go(END()+.2+pen.OPEN-.7)};
  new ResizeObserver(draw).observe(pad);return()=>{S=st[key]?inkOut(st[key]):[];el('No').textContent='';draw()}}
 const inkFill=mkPad('ink','dr',GH,INKMAX,()=>{if(st.dr&&st.msg===DEF.msg){st.msg='';$('msg').value=''}}),sigFill=mkPad('sig','sg',72,600);
-const fill=()=>{inkFill();sigFill();drawSkiers();thumbs();for(const k of['name','to','greet','msg','place'])$(k).value=st[k]};
+const fill=()=>{inkFill();sigFill();recUi(st.au?recHint:'');drawSkiers();thumbs();for(const k of['name','to','greet','msg','place'])$(k).value=st[k]};
 $('scenes').innerHTML=SCENES.map(s=>`<button type="button">${s}</button>`).join('');
 $('pals').innerHTML=PALS.map(p=>`<button type="button"><i style="background:linear-gradient(135deg,${p.bg2} 50%,${p.o1} 50%)"></i>${p.n}</button>`).join('');
 $('worlds').innerHTML=WORLDS.map(s=>`<button type="button">${s}</button>`).join('');
@@ -627,7 +648,7 @@ let waiting='';
 async function openCard(h){waiting=h;show({...DEF},true);$('cTitle').textContent='A Christmas surprise';$('cover').lastChild.textContent='One moment…';try{const c=unpack(await limit(readCard(h),20000));if(waiting!==h)return;if(!c)throw 0;waiting='';$('cover').lastChild.textContent='Tap the star';show(c,true)}catch{if(waiting===h)$('cover').lastChild.textContent='The card could not be loaded. Tap to try again.'}}
 const isCard=h=>/^#?card[jps][0-9A-Za-z]{4,40}$/.test(h);
 $('cover').onclick=()=>{if(waiting){if(/again/.test($('cover').lastChild.textContent))openCard(waiting);return}opened=true;J=0;paint();build();rebook();if(R)go();if(!ac)play();$('stage').focus?.()};
-$('rForm').onsubmit=e=>{e.preventDefault();const n=$('rName').value.trim();if(!n)return;stop();$('rName').value='';history.replaceState?.(null,'',location.pathname+location.search);show({...st,name:n,to:'',ph:'',pb:'',sn:'',dr:'',sg:''},false,'end');testing=false};
+$('rForm').onsubmit=e=>{e.preventDefault();const n=$('rName').value.trim();if(!n)return;stop();$('rName').value='';history.replaceState?.(null,'',location.pathname+location.search);show({...st,name:n,to:'',ph:'',pb:'',sn:'',dr:'',sg:'',au:''},false,'end');testing=false};
 addEventListener('hashchange',()=>{if(isCard(location.hash))return openCard(location.hash);waiting='';const c=unpack(location.hash);if(c)show(c,true)});
 
 /* picture */
@@ -642,7 +663,7 @@ function boot(d){try{start3D()}catch{$('stage').dataset.flat=1;$('note').textCon
  if(self.claude?.use)self.claude.use('downloads').then(x=>x&&R&&canSave((n,b)=>x.save({filename:n,data:b}))).catch(()=>{});
  else if(R)canSave(async(n,b)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)});
  const c=unpack(location.hash);let s=d&&d.st;if(!s)try{s=JSON.parse(localStorage.getItem('wish'))}catch{}
- const old=s&&typeof s==='object'?clean([s.s,s.p,s.name,s.to,s.greet,s.msg,s.w,s.ski,s.place,s.ph,s.fr,s.pb,s.sn,s.dr,s.ns,s.sg].map(x=>String(x??''))):null;
+ const old=s&&typeof s==='object'?clean([s.s,s.p,s.name,s.to,s.greet,s.msg,s.w,s.ski,s.place,s.ph,s.fr,s.pb,s.sn,s.dr,s.ns,s.sg].map(x=>String(x??''))):null;if(old)old.au=auOk(s.au);
  if(isCard(location.hash)&&!(d&&d.st&&!d.view))openCard(location.hash);else if(c&&!(d&&d.st&&!d.view))show(c,true);else show(old||{...DEF},false);
  document.fonts?.load('30px "Great Vibes"').then(relet).catch(()=>{});document.fonts?.ready.then(()=>{size()})}
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({st,view}));
