@@ -190,8 +190,8 @@ function build(){GY=gy;M8=mats();bulbs=[];glow.length=shade.length=0;smokes=[];e
  magic=makeMagic(group);({starG}=magic);
  // snowfall: inside the glass, then all round the camera
  const wind='float v=.7+s*.8;p.y-=uT*v;p.x+=sin(uT*.5+s*40.)*.5+uG*sin(s*70.+uT)*2.;p.z+=cos(uT*.4+s*30.)*.4;';
- snowA=k.pts(620,()=>[rnd()*50,rnd()*50,rnd()*50,.16+rnd()*.16,rnd()],wind+'p=mod(p,50.)-25.;p.y+=18.;al=(1.-smoothstep(27.,29.5,length(p-vec3(0.,18.4,0.))))*step(.2,p.y);','#ffffff',false,1.1);
- snowB=k.pts(1500,()=>[rnd()*26,rnd()*26,rnd()*26,.035+rnd()*.05,rnd()],wind+'p=mod(p-cameraPosition,26.)-13.;al=smoothstep(13.,9.,length(p))*smoothstep(.4,1.6,length(p))*.9;p+=cameraPosition;','#ffffff',false,1.15);group.add(snowA);inside.add(snowB);
+ snowA=k.pts(620,()=>[rnd()*50,rnd()*50,rnd()*50,.26+rnd()*.3,rnd()],wind+'p=mod(p,50.)-25.;p.y+=18.;p.x+=uG*sin(uT*7.+s*50.)*1.5;p.y+=uG*(sin(uT*5.+s*90.)*2.5+2.);al=(1.-smoothstep(27.,29.5,length(p-vec3(0.,18.4,0.))))*step(.2,p.y)*min(uS,1.);','#ffffff',false,1.1);
+ snowB=k.pts(2300,()=>[rnd()*26,rnd()*26,rnd()*26,(rnd()<.14?.2+rnd()*.14:.085+rnd()*.085),rnd()],wind+'p=mod(p-cameraPosition,26.)-13.;al=smoothstep(13.,9.,length(p))*smoothstep(.4,1.6,length(p))*.9;p+=cameraPosition;','#ffffff',false,1.15);group.add(snowA);inside.add(snowB);
  return group}
 let snowA,snowB;
 const starAt=(t,o)=>{spline(STAR,1,o,Math.max(STAR[0][0],t));const w=t<17.3?ss(T1-2,T1+1,t)*(1-ss(16,17.3,t))*.55:0;o.x+=Math.sin(t*3.1)*w;o.y+=Math.cos(t*3.1)*w;return o};

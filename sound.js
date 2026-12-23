@@ -1,4 +1,4 @@
-// Sfx(): the sounds of the journey. Everything is made here in code, there are no sound files. step() is called for every frame and follows what is on screen.
+// Sfx(): the sounds of the journey. Everything is made here in code, except the group that says Merry Christmas (merry.mp3, computer voices). step() is called for every frame and follows what is on screen.
 {
 const SR=24000,PI=Math.PI,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
 let seed=7;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},rr=(a,b)=>a+(b-a)*rnd();
@@ -49,11 +49,13 @@ window.Sfx=(ac,out)=>{
  const bus=ac.createGain(),room=ac.createConvolver(),wet=ac.createGain(),B={};bus.connect(out);{const q=ac.sampleRate,b=ac.createBuffer(2,Math.round(q*1.3),q);for(let c=0;c<2;c++){const d=b.getChannelData(c);let l=0;for(let i=0;i<d.length;i++){l+=.45*24000/q*((Math.random()*2-1)-l);d[i]=l*Math.exp(-i/q*4.6)}}room.buffer=b;wet.gain.value=.5;wet.connect(room).connect(bus)}
  const b=k=>B[k]||(()=>{const d=get(k),q=ac.createBuffer(1,d.length,SR);q.getChannelData(0).set(d);return B[k]=q})();
  const pan=x=>{if(!ac.createStereoPanner)return ac.createGain();const p=ac.createStereoPanner();p.pan.value=x;return p};
+ const words=()=>fetch('merry.mp3').then(q=>q.ok?q.arrayBuffer():Promise.reject()).then(d=>new Promise((a,z)=>{const p=ac.decodeAudioData(d,a,z);p&&p.catch&&p.catch(z)})).then(q=>{B.merry=q},()=>{});words();
  const hit=(k,v=1,{at=0,rate=1,x=0,far=0}={})=>{const s=ac.createBufferSource(),g=ac.createGain(),p=pan(x);s.buffer=b(k);s.playbackRate.value=rate;g.gain.value=v;s.connect(g).connect(p).connect(bus);if(far){const w=ac.createGain();w.gain.value=far;p.connect(w).connect(wet)}s.start(ac.currentTime+at)};
  // sounds that go on, each with a filter and a volume that glide
  const run={},hum=(k,buffer,type,f,q,x=0,far=0)=>{const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain(),p=pan(x);s.buffer=b(buffer);s.loop=true;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.value=0;s.connect(fl).connect(g).connect(p).connect(bus);if(far){const w=ac.createGain();w.gain.value=far;p.connect(w).connect(wet)}s.start(0,Math.random()*2);run[k]={g:g.gain,f:fl.frequency,s:s.playbackRate,p:p.pan,v:0}};
  hum('wind','noise','bandpass',420,.7);hum('air','noise','highpass',1800,.3);hum('ski','snow','bandpass',2600,.5);hum('ski2','snow','bandpass',1700,.6);hum('lift','cable','lowpass',2400,.3);hum('crowd','talk','lowpass',2600,.2,.15,.5);hum('mates','few','lowpass',3600,.2,-.1,.12);hum('pen','scratch','bandpass',4200,.6);
  const set=(k,v,f,T=.09)=>{const r=run[k],n=ac.currentTime;if(Math.abs(v-r.v)>.0004||v===0&&r.v){r.v=v;r.g.setTargetAtTime(v,n,T)}if(f)r.f.setTargetAtTime(f,n,T)};
+ const merry=(s,v)=>{s.all();if(B.merry)hit('merry',v,{far:.3})};
  const quiet=()=>{for(const k in run)set(k,0)};
  let p=null,air=0,was={};const P={x:0,y:0,z:0,set(x,y,z){this.x=x;this.y=y;this.z=z;return this}};
  /* s: {J,N,tx,ski,vil,V (a vector),bk,page,turning,drop,letE,ink,open} */
@@ -68,7 +70,8 @@ window.Sfx=(ac,out)=>{
     const e=cl(turn/16);ski=(1-fly)*k*(.2+.28*e);sf=1700+1500*k+900*e;ski2=(1-fly)*k*.13*(1+Math.sin(J*5.3)*.5);rush=k*(.045+.075*fly);wind+=.05*k;wf=420+500*k}
    if(at(22.9))hit('spray',.42,{x:-.1});if(at(23.5))hit('spray',.17,{x:.25,rate:1.15});if(at(23.9))hit('cheer',.36,{far:.5});
    crowd=.3*ss(20.5,24.5,J)}
-  else{crowd=.14*ss(9,14,J)*(1-.35*ss(18,22,J));if(at(N-.7))hit('cheer',.24,{far:.6});wind*=1.15}
+  else{crowd=.14*ss(9,14,J)*(1-.35*ss(18,22,J));if(at(N+.5))hit('cheer',.22,{far:.6});wind*=1.15}
+  if(at(N-.55))merry(s,.75);if(J<N)was.said=0;else if(s.done&&!was.said){was.said=1;merry(s,.7);hit('cheer',.2,{at:.9,far:.6})}
   // the guests keep chatting softly behind the album and the letter
   crowd*=1-.62*end;wind*=1-.45*end;
   set('wind',wind,wf,.3);set('air',rush,0,.12);set('ski',ski,sf,.05);set('ski2',ski2,0,.05);set('lift',lift,0,.2);set('crowd',crowd,0,.4);set('mates',mates,0,.3);
