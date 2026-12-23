@@ -116,6 +116,7 @@ fieldset{border:0;margin:0;padding:0}
   <div><label for="greet">Title of the letter</label><input id="greet" maxlength="28" placeholder="No title"><div class="row chips" id="greets"></div></div>
   <div><label for="msg">Message</label><textarea id="msg" maxlength="140" placeholder="No typed message"></textarea></div>
   <div id="inkBox"><b id="inkT">Write or draw it yourself</b><p class="hint">Use your finger, a pen or the mouse. The magic pen writes it in your letter, in your own handwriting.</p><canvas id="pad" role="img" aria-labelledby="inkT"></canvas><div class="row"><button type="button" id="inkUndo">Undo</button><button type="button" id="inkClear">Clear</button><button type="button" id="inkPlay">Watch the pen write it</button></div><p class="hint" id="inkNo" role="status"></p></div>
+  <div class="row" style="margin:0"><button type="button" id="signed">Signed with your name</button></div>
   <div id="photoBox" hidden><b>Your picture, framed in the letter</b><div class="row"><label class="btn" id="photoLbl" for="photo">Choose a photo<input type="file" id="photo" accept="image/*"></label><button type="button" id="photoDrop" hidden>Remove photo</button></div><div id="frameBox" hidden><b>Frame</b><div class="row sw" id="frames"></div></div><p class="hint">The photo is stored with this page. Anyone you send the card to can see it.</p></div>
   </div>
   <div id="bookBox" hidden><b>Photo album (up to 10 pictures)</b><p class="hint">At the end of the journey the album opens and turns its pages. Then your letter falls out of the last page.</p><div id="thumbs"></div><div class="row" id="bookTools" hidden><button type="button" id="bBack">Move earlier</button><button type="button" id="bOn">Move later</button><button type="button" id="bDrop">Remove</button></div><div class="row"><label class="btn" id="photosLbl" for="photos"><span>Add pictures</span><input type="file" id="photos" accept="image/*" multiple></label></div><p class="hint" id="bookNo" role="status"></p></div>
@@ -145,7 +146,7 @@ const XMAS='Merry Christmas',PEEK='A peek into our holidays';// PEEK is the titl
 const titled=c=>{if(c.w&&[XMAS,PEEK].some(t=>t.toLowerCase()===c.greet.trim().toLowerCase()))c.greet='';return c};
 const GREETS=['Merry Christmas','Frohe Weihnachten','Fijne kerstdagen','Joyeux Noël','Feliz Navidad','Buon Natale'];
 const WORLDS=['Santa’s village','Skiing at Fanningberg'],FRAMES=[['Old gold','#c98a24'],['Dark wood','#5a2c14'],['Silver','#aab6c4']],SK=window.SkiKit||{start:[],max:4};
-const DEF={w:0,ski:SK.start.join(''),place:'Fanningberg',ph:'',fr:0,pb:'',sn:'',dr:'',s:0,p:0,name:'Anna',to:'',greet:'Merry Christmas',msg:'Wishing you warm rooms, good food and the people you love close by.'};
+const DEF={w:0,ski:SK.start.join(''),place:'Fanningberg',ph:'',fr:0,pb:'',sn:'',dr:'',ns:'',s:0,p:0,name:'Anna',to:'',greet:'Merry Christmas',msg:'Wishing you warm rooms, good food and the people you love close by.'};
 let st={...DEF}, view=false, opened=true;
 
 /* ---- the whole card travels inside the link, as letters and digits ---- */
@@ -156,7 +157,7 @@ const short=i=>{if(!/^[0-9a-f]{32}$/.test(i))return i;let n=BigInt('0x'+i),o='';
 // names above the skiers: a colour character and the name for each, split by |
 const snOf=(s,n)=>{const a=String(s||'').split('|');return[...Array(n)].map((_,i)=>{const m=/^([0-9ab])(.*)$/.exec(a[i]||'');return m?{c:parseInt(m[1],36),t:m[2].slice(0,12)}:{c:i%2?6:0,t:''}})},snTo=L=>L.some(x=>x.t.trim())?L.map(x=>x.c.toString(36)+x.t.replace(/[|\n]/g,'')).join('|'):'';
 const plain=c=>c.ski===DEF.ski&&c.place===DEF.place;
-const extras=c=>{const e=[c.w||'',c.w&&!plain(c)?c.ski:'',c.w&&!plain(c)?c.place:'',c.ph,c.fr||'',ids(c.pb).map(short).join(','),c.w?c.sn:'',c.dr];while(e.length&&!e[e.length-1])e.pop();return e};
+const extras=c=>{const e=[c.w||'',c.w&&!plain(c)?c.ski:'',c.w&&!plain(c)?c.place:'',c.ph,c.fr||'',ids(c.pb).map(short).join(','),c.w?c.sn:'',c.dr,c.ns];while(e.length&&!e[e.length-1])e.pop();return e};
 const pack=c=>{let n=1n;for(const b of new TextEncoder().encode([c.s,c.p,c.name,c.to,c.greet,c.msg===DEF.msg?'*':c.msg,...extras(c)].join('\n')))n=n*256n+BigInt(b);let o='';while(n){o=AB[Number(n%62n)]+o;n/=62n}return'wish'+o};
 const unpack=h=>{try{const m=/^#?wish-?([0-9A-Za-z]{4,6000})$/.exec(h);if(!m)return null;let n=0n;for(const c of m[1])n=n*62n+BigInt(AB.indexOf(c));const b=[];while(n>1n){b.unshift(Number(n%256n));n/=256n}
  return clean(new TextDecoder().decode(new Uint8Array(b)).split('\n'))}catch{return null}};
@@ -166,7 +167,7 @@ const inkOut=t=>{const S=[];let x=0,y=0;for(let i=0;i<t.length;){const v=t.charC
 const inkIn=S=>{const c=v=>String.fromCharCode(v+11),lim=(v,m)=>Math.max(0,Math.min(m,Math.round(v)));let o='';for(const s of S){let x=lim(s[0][0]/2,GW/2)*2,y=lim(s[0][1]/2,GH/2)*2;o+=c(82)+c(x/2)+c(y/2);const to=(a,b)=>{const p=lim(a,GW)-x,q=lim(b,GH)-y;if(!p&&!q)return;o+=Math.abs(p)<5&&Math.abs(q)<5?c((q+4)*9+p+4):c(81)+c(Math.max(-57,Math.min(57,p))+58)+c(Math.max(-57,Math.min(57,q))+58);x+=Math.max(-57,Math.min(57,p));y+=Math.max(-57,Math.min(57,q))};
  for(let i=1;i<s.length;i++){const[a,b]=s[i];let[u,v]=s[i-1];const n=Math.ceil(Math.hypot(a-u,b-v));for(let k=1;k<=n;k++){const X=u+(a-u)*k/n,Y=v+(b-v)*k/n;if(Math.hypot(X-x,Y-y)>=3.7)to(X,Y)}}const z=s[s.length-1];if(s.length>1&&Math.hypot(z[0]-x,z[1]-y)>1)to(...z)}return o};
 const inkOk=t=>t&&t.length<=INKMAX+12&&/^[\x0b-\x7e]+$/.test(t)&&inkOut(t).length?t:'';
-const clean=a=>a.length<6?null:titled({s:SCENES[+a[0]]?+a[0]:0,p:PALS[+a[1]]?+a[1]:0,name:a[2].slice(0,18),to:a[3].slice(0,24),greet:a[4].slice(0,28),msg:a[5]==='*'?DEF.msg:a[5].slice(0,140),w:+a[6]===1?1:0,ski:/^([0-9ab]{12}){1,5}$/.test(a[7]||'')?a[7]:DEF.ski,place:a[7]&&a[8]!=null?a[8].slice(0,20):DEF.place,ph:/^[\w.-]{4,160}$/.test(a[9]||'')?a[9]:'',fr:FRAMES[+a[10]]?+a[10]:0,pb:ids((a[11]||'').split(',').map(long).join(',')).join(','),sn:snTo(snOf(a[12],5)),dr:inkOk(a[13])});
+const clean=a=>a.length<6?null:titled({s:SCENES[+a[0]]?+a[0]:0,p:PALS[+a[1]]?+a[1]:0,name:a[2].slice(0,18),to:a[3].slice(0,24),greet:a[4].slice(0,28),msg:a[5]==='*'?DEF.msg:a[5].slice(0,140),w:+a[6]===1?1:0,ski:/^([0-9ab]{12}){1,5}$/.test(a[7]||'')?a[7]:DEF.ski,place:a[7]&&a[8]!=null?a[8].slice(0,20):DEF.place,ph:/^[\w.-]{4,160}$/.test(a[9]||'')?a[9]:'',fr:FRAMES[+a[10]]?+a[10]:0,pb:ids((a[11]||'').split(',').map(long).join(',')).join(','),sn:snTo(snOf(a[12],5)),dr:inkOk(a[13]),ns:a[14]==='1'?'1':''});
 const packed=c=>pack({...c,name:c.name.trim()||DEF.name,msg:c.msg.replace(/\s+/g,' ')});
 const base=()=>(self.claude||location.protocol==='file:')&&HOME.startsWith('http')?HOME:location.href.split('#')[0];
 /* Chat apps cut long links, so the page's owner stores each finished card beside the photos and the link only carries its id:
@@ -413,7 +414,7 @@ function regions(w,h,rep){const A=h-rep,wide=w/A>1.12,small=!wide&&A<470;if(wide
  const pw=Math.min(w-24,600),ph=small?(view?Math.max(215,A*.53):A*.74):Math.max(230,Math.min(A*.45,440));return{b:{x:(w-pw)/2,y:A-ph-12,w:pw,h:ph},low:small&&!view?A*.24:ph+16,right:0}}
 const inkCols=()=>{const h=(k)=>'#'+new T.Color(P().bg).lerp(new T.Color(P().acc),k).getHexString();return[h(.12),h(.72)]};
 function layout(w,h,rep,pr){const g=regions(w,h,rep);lay={w,h,rep,low:g.low,right:g.right,b:g.b};cam.aspect=w/h;const W=Math.round(w*pr),H=Math.round(h*pr);lay.H=H;rt.setSize(W,H);snap.setSize(W,H);snapAt=-9;b1.setSize(W>>2,H>>2);b2.setSize(W>>2,H>>2);b3.setSize(W>>4,H>>4);b4.setSize(W>>4,H>>4);b5.setSize(W>>2,H>>2);if(vil&&root)cross()}
-const inked=c=>({...c,ink:c.dr?inkOut(c.dr):[]});
+const inked=c=>({...c,ink:c.dr?inkOut(c.dr):[],by:c.ns?'':c.name.trim()||DEF.name});
 function relet(){if(!lay.b||!pen||covered())return;pen.layout(lay.b,inked(st),inkCols(),pic&&picId===st.ph?pic:null,LD)}
 function loadPic(){if(!st.ph){pic=null;picId='';return}if(picId===st.ph)return;const id=st.ph,im=new Image();picId=id;pic=null;im.onload=()=>{if(st.ph===id){pic=im;relet()}};im.onerror=()=>{if(st.ph===id&&!view)$('note').textContent='The photo could not be loaded.'};setSrc(im,id)}
 /* photobook: pictures by id, the album in the letter's place, before the letter itself */
@@ -539,7 +540,7 @@ function paint(){const p=P(),r=document.documentElement.style;for(const[k,v]of O
  const cover=view&&!opened;if(view)letT=1;$('cover').hidden=!cover;$('cTitle').textContent=(st.to?st.to+', a':'A')+' Christmas surprise from '+(st.name||DEF.name);
  for(const q of['.top','.low'])$('stage').querySelector(q).style.visibility=cover?'hidden':'';loadPic();loadBook();$('sound').hidden=cover;
  document.body.className=view?'view'+(opened?' opened':''):'';$('stage').classList.toggle('cov',cover);$('hint').textContent=(st.to?st.to+', f':'F')+'ollow the star';
- for(const[q,v]of[['worlds',st.w],['scenes',st.s],['frames',st.fr]])document.querySelectorAll('#'+q+' button').forEach((b,i)=>b.setAttribute('aria-pressed',i===v));$('people').hidden=!st.w;$('greets').firstChild&&($('greets').firstChild.hidden=!!st.w);$('frameBox').hidden=!st.ph;$('photoDrop').hidden=!st.ph;$('photoLbl').firstChild.textContent=st.ph?'Change photo':'Choose a photo';document.querySelectorAll('#pals button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.p));
+ for(const[q,v]of[['worlds',st.w],['scenes',st.s],['frames',st.fr]])document.querySelectorAll('#'+q+' button').forEach((b,i)=>b.setAttribute('aria-pressed',i===v));$('people').hidden=!st.w;$('signed').setAttribute('aria-pressed',!st.ns);$('greets').firstChild&&($('greets').firstChild.hidden=!!st.w);$('frameBox').hidden=!st.ph;$('photoDrop').hidden=!st.ph;$('photoLbl').firstChild.textContent=st.ph?'Change photo':'Choose a photo';document.querySelectorAll('#pals button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.p));
  if(!view){waHref();presave();$('link').hidden=true;$('note').textContent='';try{localStorage.setItem('wish',JSON.stringify(st))}catch{}}}
 const waHref=()=>$('wa').href='https://wa.me/?text='+encodeURIComponent(`🎄 A Christmas surprise from ${st.name.trim()||DEF.name}. Tap the star: ${linkFor(st)}`);
 // make the short link ready while the send buttons are in sight, so that they work on the first tap
@@ -547,6 +548,7 @@ let preT=0,sendSeen=false,waOk='';function presave(){clearTimeout(preT);if(!stor
 new IntersectionObserver(e=>{sendSeen=e[e.length-1].isIntersecting;presave()}).observe($('wa'));
 async function ready(){if(cards.has(packed(st)))return true;$('note').textContent='Getting your link ready…';await limit(storeReady,8000).catch(()=>{});const ok=await saveCard(st);waHref();return ok||!store}
 $('wa').addEventListener('click',async e=>{const k=packed(st);if(!store||cards.has(k)||waOk===k)return;e.preventDefault();const ok=await ready();waOk=k;$('note').textContent=ok?'Your link is ready. Tap Send on WhatsApp once more.':'The short link could not be made, so this card has a long link that WhatsApp may cut off. Try again in a moment.'});
+$('signed').onclick=()=>{st.ns=st.ns?'':'1';paint();relet();letT=1;settle()};
 /* the pad: strokes in grid units, turned into st.dr after each one */
 const pad=$('pad');let ink=[],inkCur=null,inkId=null,inkT=0;
 function drawPad(){const w=pad.clientWidth;if(!w)return;const d=Math.min(devicePixelRatio||1,2),W=Math.round(w*d),H=Math.round(w*d*GH/GW);if(pad.width!==W||pad.height!==H){pad.width=W;pad.height=H}const q=pad.getContext('2d'),k=W/GW;q.setTransform(k,0,0,k,0,0);q.clearRect(0,0,GW,GH);q.strokeStyle='rgba(134,84,28,.22)';q.lineWidth=.6;for(let y=GH*.25;y<GH-9;y+=GH*.215){q.beginPath();q.moveTo(12,y);q.lineTo(GW-12,y);q.stroke()}
@@ -596,7 +598,7 @@ $('greets').innerHTML=GREETS.map(g=>`<button type="button">${g}</button>`).join(
 document.querySelectorAll('#scenes button').forEach((b,i)=>b.onclick=()=>{st.s=i;paint();build();go()});
 document.querySelectorAll('#pals button').forEach((b,i)=>b.onclick=()=>{st.p=i;paint();build();relet();rebook()});
 document.querySelectorAll('#greets button').forEach((b,i)=>b.onclick=()=>{st.greet=GREETS[i];titled(st);fill();paint();relet();if(R&&root)calm?settle():go(END()+.2+pen.OPEN-.7)});
-let deb=0;for(const k of['name','to','greet','msg','place'])$(k).addEventListener('input',e=>{st[k]=e.target.value;paint();if(k==='name'){clearTimeout(deb);deb=setTimeout(()=>rename(),90)}else if(k==='place'){clearTimeout(deb);deb=setTimeout(dress,120)}else{clearTimeout(deb);deb=setTimeout(relet,60)}settle()});
+let deb=0;for(const k of['name','to','greet','msg','place'])$(k).addEventListener('input',e=>{st[k]=e.target.value;paint();if(k==='name'){clearTimeout(deb);deb=setTimeout(()=>{rename();relet()},90)}else if(k==='place'){clearTimeout(deb);deb=setTimeout(dress,120)}else{clearTimeout(deb);deb=setTimeout(relet,60)}settle()});
 $('copy').onclick=async()=>{await ready();const l=linkFor(st);try{await navigator.clipboard.writeText(l);$('note').textContent='Link copied. Paste it into any chat.'}catch{$('link').hidden=false;$('link').value=l;$('link').focus();$('link').select();$('note').textContent='Copy this link:'}};
 let testing=false;
 function show(c,asView,at=0){st=c;view=asView;opened=!asView;going=false;paint();fill();build();rebook();if(!asView&&R)go(at==='end'?END()-1.6:0);scrollTo(0,0)}
@@ -621,7 +623,7 @@ function boot(d){try{start3D()}catch{$('stage').dataset.flat=1;$('note').textCon
  if(self.claude?.use)self.claude.use('downloads').then(x=>x&&R&&canSave((n,b)=>x.save({filename:n,data:b}))).catch(()=>{});
  else if(R)canSave(async(n,b)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)});
  const c=unpack(location.hash);let s=d&&d.st;if(!s)try{s=JSON.parse(localStorage.getItem('wish'))}catch{}
- const old=s&&typeof s==='object'?clean([s.s,s.p,s.name,s.to,s.greet,s.msg,s.w,s.ski,s.place,s.ph,s.fr,s.pb,s.sn,s.dr].map(x=>String(x??''))):null;
+ const old=s&&typeof s==='object'?clean([s.s,s.p,s.name,s.to,s.greet,s.msg,s.w,s.ski,s.place,s.ph,s.fr,s.pb,s.sn,s.dr,s.ns].map(x=>String(x??''))):null;
  if(isCard(location.hash)&&!(d&&d.st&&!d.view))openCard(location.hash);else if(c&&!(d&&d.st&&!d.view))show(c,true);else show(old||{...DEF},false);
  document.fonts?.load('30px "Great Vibes"').then(relet).catch(()=>{});document.fonts?.ready.then(()=>{size()})}
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({st,view}));
