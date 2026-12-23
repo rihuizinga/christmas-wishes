@@ -62,7 +62,7 @@ button,.btn{min-height:44px;border-radius:12px;border:2px solid var(--line);back
   <canvas id="letter" aria-hidden="true"></canvas>
   <div class="top"><p class="for" id="oFor"></p><p class="greet" id="oGreet">Merry Christmas</p></div>
   <div class="low"><p class="msg" id="oMsg"></p></div>
-  <button id="sound" aria-label="Play music" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4.5 20 2v14.2a3.3 3.3 0 1 1-2-3V7L11 8.6v9.6a3.3 3.3 0 1 1-2-3z"/></svg></button>
+  <button id="sound" aria-label="Turn sound on" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4.5 20 2v14.2a3.3 3.3 0 1 1-2-3V7L11 8.6v9.6a3.3 3.3 0 1 1-2-3z"/></svg></button>
   <p id="hint" aria-hidden="true"></p>
   <button id="again" aria-label="Watch the journey again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 3.5v4h4"/></svg></button>
   <button class="cover" id="cover" hidden><b id="cTitle"></b><span>Tap the star</span></button>
@@ -132,6 +132,7 @@ fieldset{border:0;margin:0;padding:0}
 <script src="ski.js"></script>
 <script src="letter.js"></script>
 <script src="book.js"></script>
+<script src="sound.js"></script>
 <script>
 {
 // The public address of this page. Used for links when it runs inside Claude; anywhere else the page uses its own address.
@@ -427,11 +428,11 @@ const bookPics=()=>ids(st.pb).map(i=>pics[i]).filter(o=>o&&!o.bad).map(o=>o.ok?o
 function rebook(){if(!album)return;const L=bookPics();if(!L.length&&(bk||letAt===Infinity&&vil&&root&&J>END()))toLetter();$('album').hidden=!L.length;if(lay.b&&L.length&&!covered()){const p=P(),d=k=>'#'+new T.Color(p.o1).lerp(new T.Color('#000000'),k).getHexString();album.layout(lay.b,L,PEEK,{ink:inkCols()[1],lea:d(.62),lea2:d(.4)},LD)}bookUi()}
 const FALL=2;
 function setBook(){if(!bookPics().length)return;if(letAt<J)written=true;album.open();bkAt=J;bk=1;dropAt=-1;letAt=Infinity;letT=1;letK=Math.max(letK,.99);if(ac&&!calm)bells();bookUi()}
-function letFall(){if(!bk||dropAt>=0)return;if(calm){bk=0;letAt=-1e3}else{dropAt=J;letAt=J+FALL;rustle()}bookUi()}
+function letFall(){if(!bk||dropAt>=0)return;if(calm){bk=0;letAt=-1e3}else{dropAt=J;letAt=J+FALL}bookUi()}
 function toLetter(){bk=0;bkK=0;dropAt=-1;letAt=written?-1e3:J>END()?Math.min(letAt,J):END()+.2;bookUi()}
 let bkUiKey='';function bookUi(){if(!vil||!root)return;const here=J>=END()-.9&&!covered(),on=!!bk&&here&&dropAt<0&&(calm||J-bkAt>1.4)&&!album.bare,k=[on,bk,dropAt>=0,on&&album.page,on&&album.count,lay.b&&Object.values(lay.b)].join();if(k===bkUiKey)return;bkUiKey=k;$('album').textContent=bk?'Letter':'Photo album';$('album').disabled=dropAt>=0&&!!bk;$('turn').hidden=!on;if(!on)return;const t=$('turn').style,b=lay.b;t.left=b.x+'px';t.width=b.w+'px';t.top=Math.min(b.y+b.h-44,album.bottom+10)+'px';$('tNo').textContent=(album.page+1)+' of '+album.count;$('tPrev').disabled=album.page<=0}
-const flip=d=>{if(!bk||dropAt>=0)return;if(d>0&&album.page>=album.last)return letFall();if(album.go(d,J-bkAt,calm)&&ac&&!calm)rustle();bookUi()};
-$('album').onclick=()=>{if(!bk)return setBook();if(dropAt>=0)return;if(calm||!album.toEnd(J-bkAt))letFall();else if(ac)rustle()};$('tPrev').onclick=()=>flip(-1);$('tNext').onclick=()=>flip(1);
+const flip=d=>{if(!bk||dropAt>=0)return;if(d>0&&album.page>=album.last)return letFall();album.go(d,J-bkAt,calm);bookUi()};
+$('album').onclick=()=>{if(!bk)return setBook();if(dropAt>=0)return;if(calm||!album.toEnd(J-bkAt))letFall()};$('tPrev').onclick=()=>flip(-1);$('tNext').onclick=()=>flip(1);
 let ratio=2;
 function size(){if(!R)return;const s=$('stage'),w=s.clientWidth,h=s.clientHeight;if(!w||!h)return;const pr=Math.min(devicePixelRatio||1,ratio);R.setPixelRatio(pr);R.setSize(w,h,false);
  LD=Math.min(devicePixelRatio||1,2);const c=$('letter');c.width=Math.round(w*LD);c.height=Math.round(h*LD);lctx=c.getContext('2d');layout(w,h,view?$('reply').offsetHeight:0,pr);relet();rebook();draw(0)}
@@ -455,7 +456,7 @@ function draw(dt){const now=performance.now(),t=calm?4:now/1000%4000,cover=cover
  spin.y+=(spin.ty-spin.y)*Math.min(1,dt*7||1);spin.x+=(spin.tx-spin.x)*Math.min(1,dt*7||1);
  if(coverG)coverG.visible=cover;if(root)root.visible=!cover;const{w,h}=lay;
  if(cover){flash=0;const top=h*.16,low=h*.1,f=(h-top-low)/h,tan=Math.tan(Math.PI/12),d=Math.max(8/(2*tan*f),5.4/(2*tan*cam.aspect))+1.6;cam.fov=30;cam.near=.5;cam.far=120;cam.setViewOffset(w,h,0,-(top-low)/2,w,h);cam.up.set(0,1,0);cam.position.set(0,3+Math.sin(.15)*d,Math.cos(.15)*d);cam.lookAt(0,3,0);U.uPx.value=lay.H/(2*tan);
-  coverG.sky.material.uniforms.w.value=cam.aspect;coverG.sky.material.uniforms.my.value=3;scr={t:.16,l:.001};scene.fog.near=200;scene.fog.far=400;star3.rotation.y=calm?.4:Math.sin(t*1.1)*.75;star3.scale.setScalar(1+(calm?0:Math.sin(t*3)*.035));for(const l of pl)l.intensity=0;finish(1.1);return}
+  coverG.sky.material.uniforms.w.value=cam.aspect;coverG.sky.material.uniforms.my.value=3;scr={t:.16,l:.001};scene.fog.near=200;scene.fog.far=400;star3.rotation.y=calm?.4:Math.sin(t*1.1)*.75;star3.scale.setScalar(1+(calm?0:Math.sin(t*3)*.035));for(const l of pl)l.intensity=0;finish(1.1);sfx?.quiet();return}
  const was=J;if(going)J+=dt;const N=END();if(going&&was<tx&&J>=tx)whoosh();if(going&&was<N-.9&&J>=N-.9)arrive();
  const inn=J>=tx;if(inn&&!wasIn&&going&&!calm&&!st.s&&J<tx+.3){fx.cp.uniforms.t.value=rt.texture;pass(fx.cp,snap);snapAt=J}wasIn=inn;const k=K(),a=ss(N-4.2,N,J),p=c1,l=c2;U.uJ.value=J;
  where(J,p,l);
@@ -475,7 +476,7 @@ function draw(dt){const now=performance.now(),t=calm?4:now/1000%4000,cover=cover
  if(dt||frame<2)for(const b of bulbs){b.info.forEach((f,i)=>{const z=calm?1:.35+.65*Math.pow(.5+.5*Math.sin(t*1.7+f.s*3),1.5);b.setColorAt(i,TC.copy(f.c).multiplyScalar(z))});b.instanceColor.needsUpdate=true}
  pl.forEach((q,i)=>{const fl=calm?1:.93+.07*Math.sin(t*(7+i*3))*Math.sin(t*3.1);if(!inn&&q.ext){q.color.set(q.ext.c);q.intensity=q.ext.k*fl;q.distance=q.ext.d;q.position.copy(q.ext.p)}else if(i===0){q.color.set('#ffb352');q.distance=mix(11,9,a);q.position.copy(vil.star.position);q.position.y+=.3;q.intensity=mix(1.5,.45,a)*fl}else{q.color.set('#ffb473');q.distance=15;{const S=vil.SANTA;q.position.set(S[0]-2.6,vil.gy(...S)+3.9,S[1]+5.5)}q.intensity=1.5*ss(N-6,N-2,J)}});
  const sh=inn?'i':'o'+k;frame++;if(sh!==shad||frame<3){shadows(k,inn);shad=sh;R.shadowMap.needsUpdate=true}else if(inn&&vil.ski){if(!calm&&frame%2){shadows(k,inn);R.shadowMap.needsUpdate=true}}else if(!calm&&(J<3.2||J>N-4&&frame%2))R.shadowMap.needsUpdate=true;
- cam.updateMatrixWorld();finish(1.1*(calm?1:ease(J/.9)));if(!still)letter(lctx,LD,t);ui()}
+ cam.updateMatrixWorld();finish(1.1*(calm?1:ease(J/.9)));if(!still)letter(lctx,LD,t);ui();if(!still&&dt)sounds()}
 const LT=()=>letAt;let lastE=0;
 // at the end of the journey the album comes first; past its last page the letter falls out
 function albumStep(){if(!album)return;if(!bk&&letAt===Infinity&&J>END()+.2)setBook();if(bk&&dropAt<0&&album.done(J-bkAt))letFall();if(bk&&dropAt>=0&&J>dropAt+1.15)bk=0;bkK=calm?bk:bk?1:Math.max(0,bkK-1/40);bookUi()}
@@ -517,23 +518,26 @@ function start3D(){
  let grab=null;const up=()=>{if(dn&&grab){if(mv<8)flip(album.side(grab[0]));else if(Math.abs(grab[1])>30)flip(grab[1]<0?1:-1);dn=grab=null;return}if(dn&&mv<8)poke();if(dn&&mv>=8&&Math.abs(spin.ty-dn[2])>.5)stir(.5);dn=null;setTimeout(()=>{if(!dn){spin.ty=Math.round(spin.ty/6.2832)*6.2832;spin.tx=0}},2600)};
  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',()=>dn=null);
  new ResizeObserver(size).observe($('stage'));requestAnimationFrame(loop)}
-function poke(){stir();if(root&&!covered()&&J>END()){vil.cheer(calm?4:performance.now()/1000%4000);bells()}}
+function poke(){stir();if(root&&!covered()&&J>END()){vil.cheer(calm?4:performance.now()/1000%4000);bells();sfx?.cheer()}}
 
 /* ---- music box: Stille Nacht (Gruber, 1818) ---- */
-let ac=null,timer=0;
+let ac=null,timer=0,sfx=null;
 const TUNE='G4 3,A4 1,G4 2,E4 6,G4 3,A4 1,G4 2,E4 6,D5 4,D5 2,B4 6,C5 4,C5 2,G4 6,A4 4,A4 2,C5 3,B4 1,A4 2,G4 3,A4 1,G4 2,E4 6,A4 4,A4 2,C5 3,B4 1,A4 2,G4 3,A4 1,G4 2,E4 6,D5 4,D5 2,F5 3,D5 1,B4 2,C5 6,E5 6,C5 3,G4 1,E4 2,G4 3,F4 1,D4 2,C4 12'.split(',').map(x=>x.split(' '));
 const BASS='C C C C G G C C F F C C F F C C G G C C C G C C'.split(' ');
 const hz=n=>440*Math.pow(2,({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]]+12*(+n[1]+1)-69)/12);
 function ping(f,at,v){for(const[m,g,l]of[[1,1,2.2],[2,.28,1.2],[5.4,.09,.35]]){if(f*m>16e3)continue;const o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f*m;a.gain.setValueAtTime(0,at);a.gain.linearRampToValueAtTime(v*g,at+.006);a.gain.exponentialRampToValueAtTime(.0001,at+l);o.connect(a).connect(ac.out);o.start(at);o.stop(at+l)}}
-function play(){try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.out=ac.createGain();ac.out.gain.value=.8;ac.out.connect(ac.destination);const u=.3;const go=()=>{let t=ac.currentTime+.15;const s=t;for(const[n,d]of TUNE){ping(hz(n)*2,t,.16);t+=d*u}BASS.forEach((b,i)=>{const r=hz(b+'4'),third=1.26;[1,third,1.498].forEach((k,j)=>ping(r*k,s+(i*6+j*2)*u,.045))});timer=setTimeout(go,(t-s+1.5)*1000)};go()}catch{ac=null}snd()}
+function play(){try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.out=ac.createGain();ac.out.gain.value=.8;{const c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=5;c.attack.value=.004;c.release.value=.2;ac.out.connect(c).connect(ac.destination)}try{sfx=Sfx(ac,ac.out)}catch{sfx=null}const u=.3;const go=()=>{let t=ac.currentTime+.15;const s=t;for(const[n,d]of TUNE){ping(hz(n)*2,t,.16);t+=d*u}BASS.forEach((b,i)=>{const r=hz(b+'4'),third=1.26;[1,third,1.498].forEach((k,j)=>ping(r*k,s+(i*6+j*2)*u,.045))});timer=setTimeout(go,(t-s+1.5)*1000)};go()}catch{ac=null}snd()}
 function whoosh(){if(!ac)return;try{const n=ac.currentTime,b=ac.createBuffer(1,ac.sampleRate*1.6,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(400,n);f.frequency.exponentialRampToValueAtTime(3800,n+.5);f.frequency.exponentialRampToValueAtTime(500,n+1.5);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.16,n+.4);g.gain.exponentialRampToValueAtTime(.0001,n+1.5);s.connect(f).connect(g).connect(ac.out);s.start(n);[2093,2637,3136,4186,5274].forEach((f,i)=>ping(f,n+.1+i*.07,.05))}catch{}}
-function rustle(){if(!ac)return;try{const n=ac.currentTime,b=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(i/d.length*Math.PI)**2;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.setValueAtTime(1500,n);f.frequency.linearRampToValueAtTime(3600,n+.45);g.gain.value=.07;s.connect(f).connect(g).connect(ac.out);s.start(n)}catch{}}
 function bells(){if(!ac)return;const n=ac.currentTime;for(let i=0;i<8;i++)for(const f of[3520,4400,5230])ping(f*(1+Math.random()*.02),n+i*.16,.018)}
 function chime(){if(!ac)return;const n=[2093,2349,2637,3136,3520,4186];ping(n[Math.random()*6|0],ac.currentTime,.028)}
 function arrive(){bells();if(ac)[1046.5,1318.5,1568,2093].forEach((f,i)=>ping(f,ac.currentTime+.5+i*.11,.09));stir(.5)}
-function stop(){clearTimeout(timer);ac&&ac.close();ac=null;snd()}
-function snd(){$('sound').setAttribute('aria-pressed',!!ac);$('sound').setAttribute('aria-label',ac?'Stop music':'Play music');$('sound').style.opacity=ac?1:.75}
-$('sound').onclick=()=>ac?stop():play();snd();
+/* the sound effects follow the journey frame by frame */
+const sv=typeof THREE==='undefined'?null:new THREE.Vector3();
+function sounds(){if(!sfx||!vil)return;const e=J-letAt;sfx.step({J,N:END(),tx,ski:vil.ski,vil,V:sv,open:J>END(),bk:bk&&!calm,page:album?album.page:0,turning:!!album&&album.turning,drop:bk?dropAt:-1,letE:written||calm||bk?-1:e,ink:written||calm||bk||!pen?0:pen.speed(e)})}
+document.addEventListener('visibilitychange',()=>document.hidden&&sfx?.quiet());
+function stop(){sfx=null;clearTimeout(timer);ac&&ac.close();ac=null;snd()}
+function snd(){$('sound').setAttribute('aria-pressed',!!ac);$('sound').setAttribute('aria-label',ac?'Turn sound off':'Turn sound on');$('sound').style.opacity=ac?1:.75}
+$('sound').onclick=()=>ac?stop():play();snd();setTimeout(()=>Sfx.warm(),1200);
 
 /* ---- page ---- */
 function paint(){const p=P(),r=document.documentElement.style;for(const[k,v]of Object.entries({bg:p.bg,bg2:p.bg2,ink:p.ink,paper:p.paper,line:p.line,accent:p.acc}))r.setProperty('--'+k,v);r.setProperty('--on','#fff');$('stage').style.color=$('cover').style.color=p.on;

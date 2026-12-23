@@ -104,4 +104,6 @@ function draw(q,e,t,from,show,calm,loose,written){if(!paper||e<=0||show<.01)retu
   q.save();q.globalCompositeOperation='lighter';glow(q,px+ax,py-up,30,.5*a*(1-z));q.restore();q.save();q.globalAlpha=a*(1-z*z);q.translate(px+ax,py-up);q.rotate(rot);q.scale(k,k);q.drawImage(pen,-pen.ox,-pen.oy,pen.w,pen.h);q.restore();
   star4(q,px+ax,py-up,8+3*Math.sin(t*20),.95*a*(1-z),t*2);for(let i=0;i<20;i++){const l=.9,b=((t*1.1+i*.173)%l)/l,s=Math.sin(i*91.7)*.5,c=Math.sin(i*37.3)*.5;star4(q,px+ax+s*46*b,py-up+c*18*b+b*b*34,(1.6+2.6*Math.abs(s+c))*(1-b*.5),a*(1-z)*(1-b),i)}}}
  q.restore()}
-return{layout,draw,hit:(px,py)=>box&&px>box.x&&px<box.x+box.w&&py>box.y&&py<box.y+box.h,get total(){return total+.15},OPEN,FONT}};
+return{layout,draw,hit:(px,py)=>box&&px>box.x&&px<box.x+box.w&&py>box.y&&py<box.y+box.h,get total(){return total+.15},
+ // how fast the nib moves over the paper right now, 0 while it is lifted
+ speed(e){if(e<OPEN||e>total||!pts||!done||done>=pts.length||!lines.some(l=>e>=l.t0&&e<=l.t0+l.dt))return 0;const a=pts[Math.max(0,done-4)],b=pts[done];return b[4]>a[4]?Math.min(900,Math.hypot(b[0]-a[0],b[1]-a[1])/(b[4]-a[4])):0},OPEN,FONT}};
