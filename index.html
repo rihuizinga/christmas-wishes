@@ -40,7 +40,6 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 .msg{margin:0 auto;max-width:34em;font-weight:700;text-wrap:balance;line-height:1.35}
 #sound{position:absolute;left:12px;top:12px;z-index:2;width:44px;padding:0;border:0;background:var(--paper);color:var(--accent);display:grid;place-items:center}
 #sound svg,#again svg,#turn svg{width:22px}#album{position:absolute;left:116px;top:12px;z-index:2;border:0;background:var(--paper);color:var(--accent)}#stage[data-at=fly] #album,.cov #album,#album[hidden],#turn[hidden]{display:none}#turn{position:absolute;z-index:2;display:flex;justify-content:center;align-items:center;gap:12px;pointer-events:none}#turn button{pointer-events:auto;width:44px;padding:0;border:0;background:var(--paper);color:var(--accent);display:grid;place-items:center}#turn button:disabled{opacity:.45}#turn span{background:var(--paper);color:var(--ink);font-weight:800;font-size:15px;padding:5px 12px;border-radius:14px}
-#shake{position:absolute;left:50%;bottom:max(9%,34px);z-index:2;translate:-50% 0;width:max-content;max-width:calc(100% - 32px);min-height:56px;padding:10px 22px 10px 16px;border:0;border-radius:28px;background:var(--paper);color:var(--accent);display:flex;align-items:center;gap:12px;font-size:17px;font-weight:800;line-height:1.2;text-align:left;box-shadow:0 8px 30px rgba(0,0,20,.4);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}#stage[data-shake='1'] #shake{opacity:1;visibility:visible}#shake svg{width:34px;flex:none;animation:shake 1.5s infinite}@keyframes shake{0%,45%,100%{transform:rotate(0)}8%,24%{transform:rotate(-16deg)}16%,32%{transform:rotate(16deg)}40%{transform:rotate(-6deg)}}
 #again{position:absolute;left:64px;top:12px;z-index:2;width:44px;padding:0;border:0;background:var(--paper);color:var(--accent);display:grid;place-items:center}
 #hint{text-wrap:balance;position:absolute;left:0;right:0;top:max(7%,64px);margin:0;padding:0 60px;text-align:center;font:400 clamp(20px,5.4vw,30px)/1.15 "Titan One","Arial Rounded MT Bold",sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.6);opacity:0;transition:opacity .7s;pointer-events:none;overflow-wrap:anywhere}
 #letter{position:absolute;inset:0;width:100%;height:100%;pointer-events:none!important}#stage .top,#stage .low{width:1px;height:1px;overflow:hidden;clip-path:inset(50%);inset:0 auto auto 0;padding:0}#reply{transition:transform .9s .6s cubic-bezier(.2,.8,.3,1),visibility 0s .6s}
@@ -68,7 +67,6 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
   <p id="hint" aria-hidden="true"></p>
   <button id="again" aria-label="Watch the journey again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 3.5v4h4"/></svg></button>
   <button class="cover" id="cover" hidden><b id="cTitle"></b><span>Tap the star</span></button>
-  <button id="shake"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M8 15.5 6.8 20h10.4L16 15.5M1.6 7.5v5M22.4 7.5v5"/><path d="M10 8.2v.1M13.6 7.4v.1M12 11.6v.1M14.6 11.2v.1" stroke-width="2.4"/></svg><span>Shake the globe to make it snow!</span></button>
   <button id="album" hidden>Photo album</button>
   <button id="test">Preview</button>
   <button id="edit" hidden>Back to editing</button>
@@ -422,15 +420,12 @@ function box(){const p=P(),b=mat(p.o1,{phys:1,roughness:.35,clearcoat:.6,clearco
  lid=grp(0,H,0);mesh(new T.BoxGeometry(W+.36,.5,W+.36),mat(p.o1,{roughness:.4},{top:.95}),0,.2,0,lid);mesh(new T.BoxGeometry(.5,.53,W+.4),r,0,.2,0,lid);mesh(new T.BoxGeometry(W+.4,.53,.5),r,0,.2,0,lid);bow(lid,0,.46,0,.85,r);lid.H=H;
  snowman(root,-2.85,0,.3,.8);gift(root,2.75,0,.3,.8,p.o2,'#fff3dc',-.3);
  lamp(0,'#ffa040',3,6,0,3.3,1.6);lamp(1,'#ffc27a',1.6,6,0,1.4,4.4);fit={w:7.5,h:6.3,y:2.75}}
-/* The globe waits just before the flight until someone shakes it: swipe to and fro, tap, press the button, or shake the phone. After a while it shakes itself. */
-const HOLD=2,sh={on:0,done:0,t:0,x:0,tx:0,path:0,last:0,dir:0,turns:0,wob:0,snow:1,hit:0};
-const shakeReset=()=>Object.assign(sh,{on:0,done:view&&st.s===0&&!calm?0:1,t:0,x:0,tx:0,path:0,dir:0,turns:0,wob:0,snow:view&&st.s===0&&!calm?.04:1});
-function shaken(own){if(!sh.on||sh.done)return;sh.done=1;sh.t=0;sh.tx=0;if(!own)sh.wob=1;stir(2);sparkle(9);sfx?.hit('flutter',.35)}
-function shakeBy(x){const d=x-sh.last;sh.last=x;sh.tx=Math.max(-1,Math.min(1,sh.tx+d/130));sh.path+=Math.abs(d);const q=Math.abs(d)>1?Math.sign(d):0;if(q&&q!==sh.dir){if(sh.dir){sh.turns++;stir(.45);sh.snow=Math.min(1.5,sh.snow+.3);sparkle(3)}sh.dir=q}if(sh.turns>=3&&sh.path>240||sh.path>700)shaken(1)}
-function shakeStep(dt,now){const wait=going&&!sh.done&&J>=HOLD&&J<HOLD+.5;if(wait&&!sh.on){sh.on=1;sh.t=0}if(sh.on){sh.t+=dt;if(!sh.done&&sh.t>9)shaken()}const hold=sh.on&&(!sh.done||sh.t<1.7);if(sh.on&&!hold)sh.on=0;
- sh.wob*=Math.exp(-dt*2.2);if(!sh.done)sh.tx*=Math.exp(-dt*3);sh.x+=(sh.tx-sh.x)*Math.min(1,dt*16);const idle=sh.on&&!sh.done?Math.pow(Math.max(0,Math.sin(sh.t*1.5-.6)),6)*.1:0,x=sh.x+sh.wob*Math.sin(now/1000*24)*.8+idle*Math.sin(now/1000*22);sh.snow+=((sh.done?1:.04)-sh.snow)*Math.min(1,dt*(sh.done?3:.5));U.uS.value=sh.snow;
- const k=J<tx&&st.s===0?K()*.22:0;root.position.set(x*k,Math.abs(x)*k*.18,0);root.rotation.z=-x*(k?.1:0);env.position.x=-x*k;env.rotation.z=x*(k?.1:0);const u=sh.on&&!sh.done?'1':'';if($('stage').dataset.shake!==u)$('stage').dataset.shake=u;return hold}
-{let n=0,l=0;addEventListener('devicemotion',e=>{const a=e.acceleration;if(!sh.on||sh.done||!a||a.x===null)return;const t=performance.now();if(Math.hypot(a.x,a.y,a.z)>9&&t-l>110){if(t-l>900)n=0;l=t;stir(.4);if(++n>=3){n=0;shaken()}}})}
+/* Just before the flight the globe gives itself a good shake, and it starts to snow. */
+const HOLD=1.6,sh={on:0,done:0,t:0,x:0,wob:0,snow:1};
+const shakeReset=()=>{const w=view&&st.s===0&&!calm;Object.assign(sh,{on:0,done:w?0:1,t:0,x:0,wob:0,snow:w?.04:1})};
+function shakeStep(dt,now){if(going&&!sh.done&&J>=HOLD&&J<HOLD+.5){sh.on=sh.done=sh.wob=1;sh.t=0;stir(2);sparkle(9);sfx?.hit('flutter',.35)}
+ if(sh.on&&(sh.t+=dt)>1.9)sh.on=0;sh.wob*=Math.exp(-dt*1.9);const x=sh.x=sh.wob*Math.sin(sh.t*17);sh.snow+=((sh.done?1:.04)-sh.snow)*Math.min(1,dt*(sh.done?3:.5));U.uS.value=sh.snow;
+ const k=J<tx&&st.s===0?K()*.22:0;root.position.set(x*k,Math.abs(x)*k*.18,0);root.rotation.z=-x*(k?.1:0);env.position.x=-x*k;env.rotation.z=x*(k?.1:0);return!!sh.on}
 function stir(k=1){gust=Math.min(2,gust+k)}
 
 /* Film finish: glow around lights, filmic tones, vignette, dark bands behind the text */
@@ -563,12 +558,12 @@ function start3D(){
  hemi=new T.HemisphereLight('#a9bdff','#3a2a3c',.2);scene.add(hemi);key=new T.DirectionalLight('#dbe6ff',.42);key.position.set(-6,9,7);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-7,right:7,top:8,bottom:-5,near:1,far:32});key.shadow.normalBias=.04;key.shadow.radius=4;scene.add(key);
  const warm=new T.DirectionalLight('#ffbf80',.17);warm.position.set(7,4,8);scene.add(warm);const back=new T.DirectionalLight('#8fb0ff',.32);back.position.set(3,6,-9);scene.add(back);pl=[new T.PointLight('#fff',0,5,2),new T.PointLight('#fff',0,5,2)];scene.add(key.target,...pl);
  const c=R.domElement;let dn=null,mv=0;
- c.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY,spin.ty,spin.tx];mv=0;sh.last=e.clientX;const o=c.getBoundingClientRect();grab=bk&&letK>.5&&album.hit(e.clientX-o.left,e.clientY-o.top)?[e.clientX-o.left,0]:null;c.setPointerCapture(e.pointerId)});
- c.addEventListener('pointermove',e=>{if(!dn)return;const x=e.clientX-dn[0],y=e.clientY-dn[1];mv=Math.max(mv,Math.hypot(x,y));if(sh.on){if(!sh.done)shakeBy(e.clientX);return}if(grab){grab[1]=x;return}spin.ty=dn[2]+x*.009;spin.tx=Math.max(-.08,Math.min(.6,dn[3]+y*.004))});
+ c.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY,spin.ty,spin.tx];mv=0;const o=c.getBoundingClientRect();grab=bk&&letK>.5&&album.hit(e.clientX-o.left,e.clientY-o.top)?[e.clientX-o.left,0]:null;c.setPointerCapture(e.pointerId)});
+ c.addEventListener('pointermove',e=>{if(!dn)return;const x=e.clientX-dn[0],y=e.clientY-dn[1];mv=Math.max(mv,Math.hypot(x,y));if(grab){grab[1]=x;return}spin.ty=dn[2]+x*.009;spin.tx=Math.max(-.08,Math.min(.6,dn[3]+y*.004))});
  let grab=null;const up=()=>{if(dn&&grab){if(mv<8)flip(album.side(grab[0]));else if(Math.abs(grab[1])>30)flip(grab[1]<0?1:-1);dn=grab=null;return}if(dn&&mv<8)poke();if(dn&&mv>=8&&Math.abs(spin.ty-dn[2])>.5)stir(.5);dn=null;setTimeout(()=>{if(!dn){spin.ty=Math.round(spin.ty/6.2832)*6.2832;spin.tx=0}},2600)};
  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',()=>dn=null);
  new ResizeObserver(size).observe($('stage'));requestAnimationFrame(loop)}
-function poke(){if(sh.on)return shaken();stir();if(root&&!covered()&&J>END()){vil.cheer(calm?4:performance.now()/1000%4000);bells();sfx?.cheer(voiceOf())}}
+function poke(){stir();if(root&&!covered()&&J>END()){vil.cheer(calm?4:performance.now()/1000%4000);bells();sfx?.cheer(voiceOf())}}
 
 /* ---- music box: Stille Nacht (Gruber, 1818) ---- */
 let ac=null,timer=0,sfx=null;
@@ -588,7 +583,7 @@ function sounds(){if(!ac||!vil)return;const mu=J<tx-.3?1:0;if(mu!==ac.muOn){ac.m
 document.addEventListener('visibilitychange',()=>document.hidden&&sfx?.quiet());
 function stop(){sfx=null;clearTimeout(timer);ac&&ac.close();ac=null;snd()}
 function snd(){$('sound').setAttribute('aria-pressed',!!ac);$('sound').setAttribute('aria-label',ac?'Turn sound off':'Turn sound on');$('sound').style.opacity=ac?1:.75}
-$('shake').onclick=()=>shaken();
+
 $('sound').onclick=()=>ac?stop():play();snd();setTimeout(()=>Sfx.warm(),1200);
 
 /* ---- page ---- */
