@@ -379,7 +379,7 @@ function full(){const key=keyOf();if(root){vil&&vil.group&&root.remove(vil.group
  const old=root;root=ext;[globe,tree,box][st.s]();root=old;flakes(env);SC=1;endName();made=key;shad=''}
 // new clothes, or a new name on the resort sign, without rebuilding the mountain
 function dress(){if(!st.w||vil!==slope)return;SC=1;if(skiNow!==st.ski){vil.setSkiers(riders());skiNow=st.ski}const p='p:'+st.place;if(placeNow!==p){vil.setPlace(st.place);placeNow=p}shad=''}
-const endName=()=>{const n=letters.length;SC=1;nameOn(vil.sign,3.7,.78,{split:10,sign:1,text:st.w?XMAS:''});for(const l of letters.slice(n)){l.end=1;l.fly=0}};
+const endName=()=>{const n=letters.length;SC=1;nameOn(vil.sign,3.7,.78,{split:10,sign:1,text:XMAS+'!'});for(const l of letters.slice(n)){l.end=1;l.fly=0}};
 const lamp=(i,c,k,d,x,y,z)=>{pl[i].ext={c,k:k*.42,d:d*K(),p:toV(x,y,z,new T.Vector3())}};
 const glass=(r,x,y,z)=>{const p=P(); const g=new T.SphereGeometry(r,80,60,0,Math.PI*2,0,2.28);
  const gl=mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{...U,k:{value:col(p.rim)}},vertexShader:'varying vec3 n,v;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-m.xyz;gl_Position=projectionMatrix*m;}',
