@@ -9,7 +9,7 @@
 <meta property="og:description" content="A little Christmas journey in 3D. Tap the star to begin.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://rihuizinga.github.io/christmas-wishes/preview.jpg">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Titan+One&family=Nunito:wght@500;700;800&display=swap">
 <style>
 :root{color-scheme:light;--bg:#a5152d;--bg2:#d8394a;--ink:#3d0a14;--paper:#fff6ee;--accent:#a5152d;--line:#e6c9bd;--on:#fff6ee}
@@ -21,7 +21,8 @@ button,input,textarea{font:inherit;color:inherit}
 button,.btn{min-height:44px;border-radius:12px;border:2px solid var(--line);background:none;padding:8px 14px;font-weight:700;cursor:pointer}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .btn.main{background:var(--accent);border-color:var(--accent);color:var(--on)}
-[hidden]{display:none!important}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea{-webkit-user-select:text;user-select:text}
+*{touch-action:pan-x pan-y}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -41,7 +42,7 @@ button,.btn{min-height:44px;border-radius:12px;border:2px solid var(--line);back
 #sound svg,#again svg,#turn svg{width:22px}#album{position:absolute;left:116px;top:12px;z-index:2;border:0;background:var(--paper);color:var(--accent)}#stage[data-at=fly] #album,.cov #album,#album[hidden],#turn[hidden]{display:none}#turn{position:absolute;z-index:2;display:flex;justify-content:center;align-items:center;gap:12px;pointer-events:none}#turn button{pointer-events:auto;width:44px;padding:0;border:0;background:var(--paper);color:var(--accent);display:grid;place-items:center}#turn button:disabled{opacity:.45}#turn span{background:var(--paper);color:var(--ink);font-weight:800;font-size:15px;padding:5px 12px;border-radius:14px}
 #shake{position:absolute;left:50%;bottom:max(9%,34px);z-index:2;translate:-50% 0;width:max-content;max-width:calc(100% - 32px);min-height:56px;padding:10px 22px 10px 16px;border:0;border-radius:28px;background:var(--paper);color:var(--accent);display:flex;align-items:center;gap:12px;font-size:17px;font-weight:800;line-height:1.2;text-align:left;box-shadow:0 8px 30px rgba(0,0,20,.4);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}#stage[data-shake='1'] #shake{opacity:1;visibility:visible}#shake svg{width:34px;flex:none;animation:shake 1.5s infinite}@keyframes shake{0%,45%,100%{transform:rotate(0)}8%,24%{transform:rotate(-16deg)}16%,32%{transform:rotate(16deg)}40%{transform:rotate(-6deg)}}
 #again{position:absolute;left:64px;top:12px;z-index:2;width:44px;padding:0;border:0;background:var(--paper);color:var(--accent);display:grid;place-items:center}
-#hint{position:absolute;left:0;right:0;top:max(7%,64px);margin:0;padding:0 60px;text-align:center;font:400 clamp(20px,5.4vw,30px)/1.15 "Titan One","Arial Rounded MT Bold",sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.6);opacity:0;transition:opacity .7s;pointer-events:none;overflow-wrap:anywhere}
+#hint{text-wrap:balance;position:absolute;left:0;right:0;top:max(7%,64px);margin:0;padding:0 60px;text-align:center;font:400 clamp(20px,5.4vw,30px)/1.15 "Titan One","Arial Rounded MT Bold",sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.6);opacity:0;transition:opacity .7s;pointer-events:none;overflow-wrap:anywhere}
 #letter{position:absolute;inset:0;width:100%;height:100%;pointer-events:none!important}#stage .top,#stage .low{width:1px;height:1px;overflow:hidden;clip-path:inset(50%);inset:0 auto auto 0;padding:0}#reply{transition:transform .9s .6s cubic-bezier(.2,.8,.3,1),visibility 0s .6s}
 #stage #reply{border-radius:18px 18px 0 0;background:color-mix(in srgb,var(--paper) 98.5%,transparent)}#stage:not([data-wrote='1']) #reply{transform:translateY(105%);visibility:hidden;transition:none}#stage[data-at=fly] #again,.cov #again,.cov #hint{display:none}
 .cover{position:absolute;inset:0;border:0;border-radius:0;color:var(--on);width:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:9vh 24px;text-align:center}
@@ -79,10 +80,10 @@ button,.btn{min-height:44px;border-radius:12px;border:2px solid var(--line);back
 #panel>div{max-width:560px;margin:auto;padding:16px 16px 28px;display:grid;gap:16px}
 #panel>div:first-child{min-height:calc(100svh - max(42svh,260px) - 72px);align-content:start}
 #panel>#bar{position:sticky;bottom:0;z-index:2;max-width:none;margin:0;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--paper);border-top:1px solid var(--line)}
-#send{display:flex;flex-wrap:wrap;gap:8px;width:100%;max-width:528px;margin:auto}#send .btn{display:grid;place-items:center;text-decoration:none;padding:8px 14px}#send .main{flex:1 0 auto;min-height:48px}
+#send{display:flex;flex-wrap:wrap;gap:8px;width:100%;max-width:528px;margin:auto}#send .btn{display:grid;place-items:center;text-decoration:none;padding:8px 14px}#send .main{flex:1 0 auto;min-height:48px}#back{width:48px;padding:0!important}#back svg{width:20px}@media(max-width:374px){#send .btn{padding:8px 10px;font-size:15px}#back{width:40px}}
 .quiet button,#skTabs [data-add]{border-color:transparent;color:var(--accent);padding:8px 10px}.quiet{margin:0 0 0 -10px!important}.quiet .btn,.quiet #recGo{border-color:var(--line);color:inherit;padding:8px 14px;margin-left:10px}
-@media(max-width:859px){body:not(.view) #stage{height:42svh;min-height:260px}#panel h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#panel>div:first-child{padding-top:4px}.acc{scroll-margin-top:max(42svh,260px)}}.acc{scroll-margin-bottom:84px}
-.page{display:grid;gap:18px}#tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-bottom:1px solid var(--line)}#tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;margin-bottom:-1px}#tabs button[aria-selected=true]{border-color:var(--accent);color:var(--accent)}
+@media(max-width:859px){body:not(.view) #stage{height:42svh;min-height:260px}.acc{scroll-margin-top:max(42svh,260px)}}.acc{scroll-margin-bottom:84px}
+.page{display:grid;gap:18px}#step{display:flex;align-items:baseline;justify-content:space-between;gap:12px}#step h2{margin:0;font:400 23px/1.1 "Titan One","Arial Rounded MT Bold",sans-serif;color:var(--accent);outline:0}#step span{font-weight:700;font-size:15px}
 .acc{border-bottom:1px solid var(--line)}.acc:first-child{border-top:1px solid var(--line)}.fold{width:100%;min-height:52px;border:0;border-radius:0;padding:8px 2px;display:flex;align-items:center;gap:8px;text-align:left}.fold span{flex:1}.fold em{font-style:normal;font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px}.fold em i{width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 1px var(--line)}.fold::after{content:"";width:8px;height:8px;margin:-4px 5px 0;border:solid var(--accent);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.fold[aria-expanded=true]::after{transform:rotate(-135deg);margin-top:4px}
 .in{display:grid;gap:12px;padding:4px 2px 18px}.in .row{margin-top:0}.in b+.row{margin-top:6px}#sigDraw{display:grid;gap:12px}
 #edit,#test{position:absolute;right:12px;top:12px;z-index:3;border:0;background:var(--paper);color:var(--accent)}
@@ -91,7 +92,7 @@ button,.btn{min-height:44px;border-radius:12px;border:2px solid var(--line);back
 #bookTools button:disabled{opacity:.45}#thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}#thumbs button{padding:0;min-height:0;aspect-ratio:1;overflow:hidden;position:relative;background:var(--line)}#thumbs img{width:100%;height:100%;object-fit:cover;display:block}#thumbs button[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:2px}#thumbs i{position:absolute;left:4px;bottom:4px;min-width:20px;height:20px;border-radius:10px;background:var(--paper);color:var(--ink);font:800 12px/20px inherit;font-style:normal;text-align:center}#thumbs:empty,#bookTools[hidden]{display:none}
 #photosLbl{display:inline-grid;place-items:center;position:relative;overflow:hidden}#photos{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer}#photosLbl:focus-within{outline:3px solid var(--accent);outline-offset:2px}#photosLbl[hidden]{display:none}
 #photoLbl{display:inline-grid;place-items:center;position:relative;overflow:hidden}#photo{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer}#photoLbl:focus-within{outline:3px solid var(--accent);outline-offset:2px}.hint{margin:0;font-size:15px}
-#panel h1{font-size:23px;color:var(--accent)}
+#panel h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 label,legend{font-weight:800;padding:0}
 input,textarea{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;font-size:16px}
 textarea{resize:vertical;min-height:84px;display:block}
@@ -116,16 +117,15 @@ fieldset{border:0;margin:0;padding:0}
 </style>
 <section id="panel"><div>
   <h1>Make a 3D Christmas wish</h1>
-  <div role="tablist" id="tabs" aria-label="Parts of the card"><button type="button" role="tab" id="tab0" aria-controls="tScene">Scene</button><button type="button" role="tab" id="tab1" aria-controls="people">Skiers</button><button type="button" role="tab" id="tab2" aria-controls="words">Letter</button></div>
-  <div class="page" role="tabpanel" id="tScene" aria-labelledby="tab0">
+  <div id="step"><h2 id="stepT" tabindex="-1"></h2><span id="stepN"></span></div>
+  <div class="page" id="tScene">
   <div><label for="name">Your name</label><input id="name" maxlength="18" autocomplete="given-name" placeholder="Anna"></div>
   <fieldset><legend>Place</legend><div class="row sc" id="worlds"></div></fieldset>
   <fieldset><legend>Starts in</legend><div class="row sc" id="scenes"></div></fieldset>
-  <fieldset><legend>Colours</legend><div class="row dots" id="pals"></div></fieldset>
   <div id="placeBox"><label for="place">Resort sign</label><input id="place" maxlength="20" autocomplete="off" placeholder="Fanningberg"></div>
   </div>
-  <div class="page" role="tabpanel" id="people" aria-labelledby="tab1" hidden><div class="row sw" id="skTabs"></div><div id="skRows"></div></div>
-  <div class="page" role="tabpanel" id="words" aria-labelledby="tab2" hidden>
+  <div class="page" id="people" hidden><div class="row sw" id="skTabs"></div><div id="skRows"></div></div>
+  <div class="page" id="words" hidden>
   <div><label for="to">To</label><input id="to" maxlength="24" placeholder="Everyone"></div>
   <div><label for="greet">Title</label><input id="greet" maxlength="28" placeholder="None" list="greets" autocomplete="off"><datalist id="greets"></datalist></div>
   <div><label for="msg">Message</label><textarea id="msg" maxlength="140" placeholder="None"></textarea></div>
@@ -141,7 +141,7 @@ fieldset{border:0;margin:0;padding:0}
 </div><div id="bar">
   <p id="note" role="status"></p>
   <input id="link" readonly aria-label="Card link" hidden>
-  <div id="send"><a class="btn main" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn" id="copy">Copy link</button></div>
+  <div id="send"><button type="button" class="btn" id="back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="btn main" id="next">Next</button><a class="btn main" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn" id="copy">Copy link</button></div>
 </div></section>
 </main>
 <script src="three.min.js"></script>
@@ -394,9 +394,22 @@ function globe(){const p=P(),w=mat(p.wood,{phys:1,roughness:.4,clearcoat:.9,clea
  for(const[y,r,q]of[[.3,2.52,.05],[1.24,2.37,.05],[1.46,2.2,.09]]){const o=mesh(new T.TorusGeometry(r,q,14,96),brass(),0,y,0);o.rotation.x=Math.PI/2}
  nameBox=grp(0,.46,0);nameFn=()=>nameOn(nameBox,5.5,.72,{curve:2.33});nameFn();
  lamp(0,'#ff9a3c',2.4,6,-1.2,2.3,2.9);lamp(1,'#ffb766',2.2,6,1.6,1.4,3.3);glass(2.6,0,3.15,0);fit={w:6.2,h:6.4,y:2.8}}
+// The big ball on the tree. The village is mirrored in it, first faint and bent, then clear, until it is simply the view.
+const BALL=[0,2.3,.3],BR=.44;let hero=null,peeked='',peeking=false;
+function heroBall(){const g=grp(...BALL,root),m=new T.ShaderMaterial({uniforms:{...U,t:{value:null},res:{value:new T.Vector2(1,1)},c:{value:0},v:{value:0},k:{value:col(P().rim)},a:{value:col(P().o1)}},vertexShader:'varying vec3 n,v;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-m.xyz;gl_Position=projectionMatrix*m;}',
+  fragmentShader:`varying vec3 n,v;uniform sampler2D t;uniform vec2 res;uniform float uT,c,v0;uniform float v_;uniform vec3 k,a;${NOISE}void main(){vec3 N=normalize(n),V=normalize(v),r=reflect(-V,N);float nv=max(dot(N,V),0.),f=pow(1.-nv,3.),e=1.-c;
+   vec3 X=normalize(cross(vec3(0.,1.,0.),V)),Y=cross(V,X);vec2 m=vec2(dot(N,X),dot(N,Y));float ar=res.x/res.y;m*=.72+.28*dot(m,m);vec2 w=.5+m*.49*(ar<1.?vec2(1.,ar):vec2(1./ar,1.)),s=gl_FragCoord.xy/res;w=mix(w,s,c);
+   vec2 q=vec2(1.,ar)*.011*e;vec3 p=vec3(0.);float g0=h3(vec3(gl_FragCoord.xy,1.))*6.28*step(.02,e);for(int i=0;i<14;i++){float g=float(i)*2.39996+g0;p+=min(texture2D(t,w+vec2(cos(g),sin(g))*sqrt((float(i)+.5)/14.)*q).rgb,vec3(6.));}p/=14.;
+   vec3 b=mix(a*.35,vec3(.5,.55,.7),.25)*(.35+.65*nv);vec3 o=mix(b,p,mix(.8,1.,c)*smoothstep(-.2,.6,nv+c));
+   o+=e*(k*f*1.3);vec2 z=r.xy/(1.2+r.z)-vec2(-.72,.78);z=mat2(.9,.43,-.43,.9)*z;vec2 h=smoothstep(vec2(.26,.34),vec2(.22,.3),abs(z));o+=e*h.x*h.y*(1.-.85*max(smoothstep(.03,.012,abs(z.x)),smoothstep(.03,.012,abs(z.y))))*vec3(1.,.96,.9)*.6;
+   o+=e*vec3(1.,.8,.55)*smoothstep(.5,.95,dot(N,normalize(vec3(.75,-.5,.35))))*f*1.6;gl_FragColor=vec4(o,1.);}`.replace('uniform float uT,c,v0;uniform float v_;','uniform float uT,c;')});
+ delete m.uniforms.v;mesh(new T.SphereGeometry(BR,72,54),m,0,0,0,g);mesh(new T.CylinderGeometry(BR*.17,BR*.2,BR*.2,24),brass(),0,BR*1.04,0,g);const o=mesh(new T.TorusGeometry(BR*.11,BR*.03,10,24),brass(),0,BR*1.23,0,g);o.castShadow=false;const y=mesh(new T.CylinderGeometry(.008,.008,.3,6),brass(),0,BR*1.3+.15,0,g);y.castShadow=false;
+ const gl=sprite('#ffcf8a',BR*4.4,.38);gl.position.z=-BR*1.1;g.add(gl);hero=m}
+// one picture of the village, seen from where the flight inside begins
+function peek(){peeked=made;const o=[J,going,wasIn,letK,peo,gust,still,phase];peeking=still=true;going=false;J=tx+.01;try{draw(1e-6);fx.cp.uniforms.t.value=rt.texture;pass(fx.cp,snap)}finally{[J,going,wasIn,letK,peo,gust,still,phase]=o;phase='';shad='';peeking=false}}
 function tree(){const p=P();fir(5.4,root,0,-.05,-1.3,p.fir,true);fir(2.7,root,-2.7,-.1,-2.1,p.fir);fir(2.3,root,2.75,-.1,-1.9,p.fir);
  nameBox=grp(0,.06,2.0);nameFn=()=>nameOn(nameBox,5.6,1.1,{split:10,sign:1});nameFn();
- {const a=sprite('#ffb45a',3,.5);a.position.set(0,2.75,.2);root.add(a);const b=sprite('#ffe2a0',1.1,.7);b.position.set(0,2.75,.45);root.add(b)}
+ heroBall();
  gift(root,-1.8,0,.6,.85,p.o1,'#f3bd4d',.3);gift(root,1.65,0,.55,1,p.o2,'#fff3dc',-.35);gift(root,-.85,0,.35,.6,'#f4ead6',p.o1,-.2,p.o1);gift(root,.65,0,.5,.5,'#c58a2c',p.o1,.5);snowman(root,2.85,0,.4,.85);cane(root,-2.75,-.1,.8,.85,.12);
  lamp(0,'#ffa64d',2.6,7,0,1.6,1.0);lamp(1,'#ffc27a',1.8,6,.3,4,1.4);fit={w:7.5,h:6.4,y:2.75}}
 function box(){const p=P(),b=mat(p.o1,{phys:1,roughness:.35,clearcoat:.6,clearcoatRoughness:.2},PAPER(2.1,'#ffdf9a')),r=satin('#f3bd4d'),W=3.3,H=2.3,t=.12;
@@ -438,14 +451,14 @@ function post(){const V='varying vec2 u;void main(){u=uv;gl_Position=vec4(positi
 const pass=(m,to)=>{quad.material=m;R.setRenderTarget(to);R.render(qs,qc)};
 function finish(e){R.setRenderTarget(rt);R.render(scene,cam);const blur=(a,b)=>{for(const k of[1,1.8]){fx.bl.uniforms.t.value=a.texture;fx.bl.uniforms.d.value.set(k/a.width,0);pass(fx.bl,b);fx.bl.uniforms.t.value=b.texture;fx.bl.uniforms.d.value.set(0,k/a.height);pass(fx.bl,a)}};
  fx.br.uniforms.t.value=rt.texture;fx.br.uniforms.d.value.set(1/rt.width,1/rt.height);pass(fx.br,b1);blur(b1,b2);fx.bl.uniforms.t.value=b1.texture;fx.bl.uniforms.d.value.set(1/b1.width,0);pass(fx.bl,b3);blur(b3,b4);
- const o=fx.out.uniforms;o.o.value=snap.texture;o.om.value=J<snapAt||J>snapAt+1.2||covered()?0:1-ss(0,1.2,J-snapAt);o.t.value=rt.texture;o.a.value=b1.texture;o.b.value=b3.texture;o.k.value.set(P().scrim);o.e.value=e;o.ts.value=scr.t;o.ls.value=scr.l;o.ar.value=cam.aspect;o.pf.value=flash;o.pt.value=J;o.pg.value=st.s?1:0;o.dm.value=calm||st.s||covered()?0:J<tx?ss(tx-.8,tx,J):1-ss(.15,2.1,J-tx);if(o.dm.value>.004){const m=fx.mx.uniforms;m.t.value=rt.texture;m.o.value=snap.texture;m.om.value=o.om.value;m.d.value.set(1/rt.width,1/rt.height);pass(fx.mx,b5);blur(b5,b2);if(o.dm.value>.35)blur(b5,b2);o.dq.value=b5.texture}pass(fx.out,null)}
+ const o=fx.out.uniforms;o.o.value=snap.texture;{const L=st.s?.16:1.2;o.om.value=J<snapAt||J>snapAt+L||covered()?0:1-ss(0,L,J-snapAt)}o.t.value=rt.texture;o.a.value=b1.texture;o.b.value=b3.texture;o.k.value.set(P().scrim);o.e.value=e;o.ts.value=scr.t;o.ls.value=scr.l;o.ar.value=cam.aspect;o.pf.value=flash;o.pt.value=J;o.pg.value=st.s===2?1:0;o.dm.value=calm||st.s||covered()?0:J<tx?ss(tx-.8,tx,J):1-ss(.15,2.1,J-tx);if(o.dm.value>.004){const m=fx.mx.uniforms;m.t.value=rt.texture;m.o.value=snap.texture;m.om.value=o.om.value;m.d.value.set(1/rt.width,1/rt.height);pass(fx.mx,b5);blur(b5,b2);if(o.dm.value>.35)blur(b5,b2);o.dq.value=b5.texture}pass(fx.out,null)}
 
 let lay={w:1,h:1,rep:0,low:0,right:0},pen=window.Letter&&Letter(),lctx,LD=1,pic=null,picId='',letK=1,letT=1,peo=0,wideNow=false;
 // where the letter goes: beside the scene on a wide stage, under it on a tall one
 function regions(w,h,rep){const A=h-rep,wide=w/A>1.12,small=!wide&&A<470;if(wide){const pw=Math.min(w*.46,560),ph=Math.min(A-28,pw*(st.ph?1.12:.94),640);return{b:{x:w-pw-Math.max(14,w*.025),y:(A-ph)/2,w:pw,h:ph},low:0,right:pw+Math.max(14,w*.025)}}
  const pw=Math.min(w-24,600),ph=small?(view?Math.max(215,A*.53):A*.74):Math.max(230,Math.min(A*.45,440));return{b:{x:(w-pw)/2,y:A-ph-12,w:pw,h:ph},low:small&&!view?A*.24:ph+16,right:0}}
 const inkCols=()=>{const h=(k)=>'#'+new T.Color(P().bg).lerp(new T.Color(P().acc),k).getHexString();return[h(.12),h(.72)]};
-function layout(w,h,rep,pr){const g=regions(w,h,rep);lay={w,h,rep,low:g.low,right:g.right,b:g.b};cam.aspect=w/h;const W=Math.round(w*pr),H=Math.round(h*pr);lay.H=H;rt.setSize(W,H);snap.setSize(W,H);snapAt=-9;b1.setSize(W>>2,H>>2);b2.setSize(W>>2,H>>2);b3.setSize(W>>4,H>>4);b4.setSize(W>>4,H>>4);b5.setSize(W>>2,H>>2);if(vil&&root)cross()}
+function layout(w,h,rep,pr){const g=regions(w,h,rep);lay={w,h,rep,low:g.low,right:g.right,b:g.b};cam.aspect=w/h;const W=Math.round(w*pr),H=Math.round(h*pr);lay.H=H;rt.setSize(W,H);snap.setSize(W,H);snapAt=-9;peeked='';b1.setSize(W>>2,H>>2);b2.setSize(W>>2,H>>2);b3.setSize(W>>4,H>>4);b4.setSize(W>>4,H>>4);b5.setSize(W>>2,H>>2);if(vil&&root)cross()}
 const inked=c=>({...c,ink:c.dr?inkOut(c.dr):[],by:c.ns?'':c.name.trim()||DEF.name,sig:!c.ns&&c.sg?inkOut(c.sg):[]});
 function relet(){if(!lay.b||!pen||covered())return;pen.layout(lay.b,inked(st),inkCols(),pic&&picId===st.ph?pic:null,LD)}
 function loadPic(){if(!st.ph){pic=null;picId='';return}if(picId===st.ph)return;const id=st.ph,im=new Image();picId=id;pic=null;im.onload=()=>{if(st.ph===id){pic=im;relet()}};im.onerror=()=>{if(st.ph===id&&!view)$('note').textContent='The photo could not be loaded.'};setSrc(im,id)}
@@ -464,7 +477,7 @@ let bkUiKey='';function bookUi(){if(!vil||!root)return;const here=J>=END()-.9&&!
 const flip=d=>{if(!bk||dropAt>=0)return;if(d>0&&album.page>=album.last)return letFall();album.go(d,J-bkAt,calm);bookUi()};
 $('album').onclick=()=>{if(!bk)return setBook();if(dropAt>=0)return;if(calm||!album.toEnd(J-bkAt))letFall()};$('tPrev').onclick=()=>flip(-1);$('tNext').onclick=()=>flip(1);
 let ratio=2;
-function size(){if(!R)return;const s=$('stage'),w=s.clientWidth,h=s.clientHeight;if(!w||!h)return;const pr=Math.min(devicePixelRatio||1,ratio);R.setPixelRatio(pr);R.setSize(w,h,false);
+function size(){if(!R)return;const s=$('stage'),w=s.clientWidth,h=s.clientHeight;if(!w||!h)return;const pr=Math.min(devicePixelRatio||1,rest?Math.max(ratio,1.6):ratio);R.setPixelRatio(pr);R.setSize(w,h,false);
  LD=Math.min(devicePixelRatio||1,2);const c=$('letter');c.width=Math.round(w*LD);c.height=Math.round(h*LD);lctx=c.getContext('2d');layout(w,h,view?$('reply').offsetHeight:0,pr);relet();rebook();draw(0)}
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
 const el=x=>x<=0?0:x>=1?1:1-Math.pow(2,-9*x)*Math.cos(x*9), ease=x=>{x=Math.min(1,Math.max(0,x));return 1-Math.pow(1-x,3)};
@@ -475,10 +488,12 @@ function where(j,pos,look){const T1=vil.T1,ski=vil.ski;if(ski&&j>=tx){vil.pos(j,
  const S=toV(Math.sin(yaw)*Math.cos(e)*d,fit.y+Math.sin(e)*d,Math.cos(yaw)*Math.cos(e)*d,c4),D=S.distanceTo(E),dir=c5.copy(E).sub(S).multiplyScalar(V0/D);
  if(ski&&j>=T1){pos.copy(E);look.set(0,4,0);return}
  if(j>=T1){vil.pos(j,pos,[dir.x,dir.y,dir.z]);if(box&&j<8.7){const w=1-ss(T1,8.7,j);pos.y+=12*w;pos.z-=3*w}vil.look(j,look);return}
- let s=Math.min(1,Math.max(0,(j-T0)/(T1-T0)));s=2*s*s-s*s*s;const x=V0*(T1-T0)/D;let lo=.01,hi=14;for(let i=0;i<30;i++){const k=(lo+hi)/2;k/(Math.exp(k)-1)>x?lo=k:hi=k}const k=lo,q=(Math.exp(k*(1-s))-1)/(Math.exp(k)-1);
+ let s=Math.min(1,Math.max(0,(j-T0)/(T1-T0)));s=2*s*s-s*s*s;
+ if(st.s===1){const B=toV(...BALL,c3),r=BR*K(),d0=S.distanceTo(B),d=1.2*r*Math.pow(d0/(1.2*r),1-s);dir.copy(S).sub(B).divideScalar(d0).lerp(look.set(0,0,1),ss(.15,.95,s)).normalize();pos.copy(B).addScaledVector(dir,d);toV(0,fit.y,0,look).lerp(B,ss(0,.5,s));return}
+const x=V0*(T1-T0)/D;let lo=.01,hi=14;for(let i=0;i<30;i++){const k=(lo+hi)/2;k/(Math.exp(k)-1)>x?lo=k:hi=k}const k=lo,q=(Math.exp(k*(1-s))-1)/(Math.exp(k)-1);
  pos.lerpVectors(E,S,q);if(box)pos.y+=K()*1.6*16*s*s*(1-s)*(1-s)*q**.35;ski?look.set(0,4,0):vil.look(T1,look);toV(0,fit.y,0,c5);look.lerp(c5,1-ss(0,.85,s))}
 // the moment the lens touches the glass (or drops below the rim of the box)
-function cross(){const a=new T.Vector3(),b=new T.Vector3();tx=99;if(vil.ski&&st.s===2){tx=vil.T1;return}for(let j=2;j<9;j+=.02){where(j,a,b);if(st.s===2?j>vil.T1-.6&&a.y<21.5:Math.hypot(a.x,a.y-18.4,a.z)<31.4){tx=j;return}}tx=vil.T1}
+function cross(){const a=new T.Vector3(),b=new T.Vector3();tx=99;if(st.s===1||vil.ski&&st.s===2){tx=vil.T1;return}for(let j=2;j<9;j+=.02){where(j,a,b);if(st.s===2?j>vil.T1-.6&&a.y<21.5:Math.hypot(a.x,a.y-18.4,a.z)<31.4){tx=j;return}}tx=vil.T1}
 function shadows(k,inn){const c=key.shadow.camera,sk=inn&&vil.ski,q=sk?15:inn?27:7*k,h=sk?15:inn?27:8*k,d=c5.set(-6,9,7);if(sk)d.set(-9,8,6);key.target.position.set(0,0,0);if(sk){vil.focus(J,key.target.position);const f=.03,p=key.target.position;p.set(Math.round(p.x/f)*f,Math.round(p.y/f)*f,Math.round(p.z/f)*f)}key.position.copy(d).multiplyScalar(inn?4:k*1.6).add(key.target.position);key.target.updateMatrixWorld();Object.assign(c,{left:-q,right:q,top:h,bottom:-h*(inn?1:.7),near:inn?6:k,far:inn?100:k*42});c.updateProjectionMatrix();key.shadow.normalBias=inn?.05:.04*k;key.shadow.bias=inn?-.0006:0;
  key.color.set(sk?'#ffc9a2':'#dbe6ff');key.intensity=sk?.56:.42;hemi.intensity=sk?.2:.2;hemi.color.set(sk?'#aebcff':'#a9bdff')}
 let key,hemi,frame=0;
@@ -487,17 +502,18 @@ function draw(dt){const now=performance.now(),t=calm?4:now/1000%4000,cover=cover
  if(coverG)coverG.visible=cover;if(root)root.visible=!cover;const{w,h}=lay;
  if(cover){flash=0;const top=h*.16,low=h*.1,f=(h-top-low)/h,tan=Math.tan(Math.PI/12),d=Math.max(8/(2*tan*f),5.4/(2*tan*cam.aspect))+1.6;cam.fov=30;cam.near=.5;cam.far=120;cam.setViewOffset(w,h,0,-(top-low)/2,w,h);cam.up.set(0,1,0);cam.position.set(0,3+Math.sin(.15)*d,Math.cos(.15)*d);cam.lookAt(0,3,0);U.uPx.value=lay.H/(2*tan);
   coverG.sky.material.uniforms.w.value=cam.aspect;coverG.sky.material.uniforms.my.value=3;scr={t:.16,l:.001};scene.fog.near=200;scene.fog.far=400;star3.rotation.y=calm?.4:Math.sin(t*1.1)*.75;star3.scale.setScalar(1+(calm?0:Math.sin(t*3)*.035));for(const l of pl)l.intensity=0;finish(1.1);sfx?.quiet();return}
+ if(st.s===1&&!calm&&!peeking&&J<tx&&peeked!==made)peek();
  const was=J;if(shakeStep(dt,now)){}else if(going)J+=dt;const N=END();if(going&&was<tx&&J>=tx)whoosh();if(going&&was<N-.9&&J>=N-.9)arrive();
- const inn=J>=tx;if(inn&&!wasIn&&going&&!calm&&!st.s&&J<tx+.3){fx.cp.uniforms.t.value=rt.texture;pass(fx.cp,snap);snapAt=J}wasIn=inn;const k=K(),a=ss(N-4.2,N,J),p=c1,l=c2;U.uJ.value=J;
+ const inn=J>=tx;if(inn&&!wasIn&&going&&!calm&&!st.s&&J<tx+.3){fx.cp.uniforms.t.value=rt.texture;pass(fx.cp,snap);snapAt=J}if(inn&&!wasIn&&going&&st.s===1&&J<tx+.3)snapAt=J;wasIn=inn;if(hero&&st.s===1&&!inn){const u=hero.uniforms;u.t.value=snap.texture;u.res.value.set(rt.width,rt.height);const x=Math.min(1,Math.max(0,(J-tx+1.6)/1.58));u.c.value=x*x*(1.5-.5*x)}const k=K(),a=ss(N-4.2,N,J),p=c1,l=c2;U.uJ.value=J;
  where(J,p,l);
  // look around: a glance while flying, a walk round Santa once there
  if(J>tx-1){const y=spin.y*.55*(1-a),q=l.clone().sub(p),L=q.length();q.applyAxisAngle(c4.set(0,1,0),-y*ss(tx-1,tx+.5,J));l.copy(p).add(q);if(a>0){const idle=calm?0:Math.sin((J-N)*.33)*.1*ss(N-1,N+3,J),yaw=(Math.max(-.62,Math.min(.62,-spin.y*.5))+idle)*a,o=p.clone().sub(l);o.applyAxisAngle(c4.set(0,1,0),yaw);o.y+=spin.x*3*a;o.multiplyScalar(1-.05*ss(N,N+9,J));p.copy(l).add(o)}}
  const g0=vil.gy(p.x,p.z)+.7;if(inn&&p.y<g0)p.y=g0;
- letK+=(letT-letK)*(dt?Math.min(1,dt*5):0);peo+=((letT?0:1)-peo)*(dt?Math.min(1,dt*5):0);const top=st.w?8:14,low=lay.rep+lay.low*letK,rg=lay.right*letK,f=Math.max(.3,(h-top-low)/h),ar=cam.aspect*(w-rg)/w,pk=st.w?peo:0,nh=mix(st.w?6.1:5.2,4.3,pk),nw=mix(st.w&&riders().length>4?6:5.3,Math.max(3.4,riders().length*1.55+1),pk),fly=ar>1.1?52:ar>.8?58:68,ev=2*Math.atan(Math.max(nh/(2*11.9*f),nw/(2*11.9*ar)))*180/Math.PI,fov=mix(mix(30,fly,ss(vil.T1-2.2,vil.T1+1.2,J)),ev,a);cam.fov=fov;
+ letK+=(letT-letK)*(dt?Math.min(1,dt*5):0);peo+=((letT||(!view&&tab!==1)?0:1)-peo)*(dt?Math.min(1,dt*5):0);const top=view?(st.w?8:14):st.w&&tab!==1?22:14,low=lay.rep+lay.low*letK,rg=lay.right*letK,f=Math.max(.3,(h-top-low)/h),ar=cam.aspect*(w-rg)/w,pk=st.w?peo:0,nh=mix(st.w?6.1:5.2,4.3,pk),nw=mix(st.w&&riders().length>4?6:5.3,Math.max(3.4,riders().length*1.55+1),pk),fly=ar>1.1?52:ar>.8?58:68,ev=2*Math.atan(Math.max(nh/(2*11.9*f),nw/(2*11.9*ar)))*180/Math.PI,fov=mix(mix(30,fly,ss(vil.T1-2.2,vil.T1+1.2,J)),ev,a);cam.fov=fov;
  const out=p.length();cam.near=inn?.22:Math.max(.25,(out-32)*.25);cam.far=inn?(vil.ski?700:420):out+k*70;l.y-=.75*pk*a;cam.setViewOffset(w,h,rg/2*a,-(top-low)/2*a,w,h);cam.updateProjectionMatrix();cam.position.copy(p);cam.lookAt(l);
- if(!calm&&J>vil.T1-1&&a<1){const A=c3,B=c5,yw=j=>{const q=new T.Vector3(),z=new T.Vector3();where(j,q,z);z.sub(q);return Math.atan2(z.x,-z.z)};let dy=yw(J+.25)-yw(J-.25);dy=Math.atan2(Math.sin(dy),Math.cos(dy));cam.rotateZ(-Math.max(-.2,Math.min(.2,dy*.42))*ss(vil.T1-1,vil.T1+1,J)*(1-a))}
+ if(!calm&&J>(st.s===1?tx:vil.T1-1)&&a<1){const A=c3,B=c5,yw=j=>{const q=new T.Vector3(),z=new T.Vector3();where(j,q,z);z.sub(q);return Math.atan2(z.x,-z.z)};let dy=yw(J+.25)-yw(st.s===1?Math.max(tx,J-.25):J-.25);dy=Math.atan2(Math.sin(dy),Math.cos(dy));cam.rotateZ(-Math.max(-.2,Math.min(.2,dy*.42))*ss(vil.T1-1,vil.T1+1,J)*(1-a))}
  const tan=Math.tan(fov*Math.PI/360);U.uPx.value=lay.H/(2*tan);scr={t:.001,l:.001};
- env.visible=ext.visible=!inn;vil.inside.visible=vil.sign.visible=inn;vil.snowA.visible=!inn;vil.group.visible=inn||st.s!==1;env.sky.material.uniforms.w.value=ar;env.sky.material.uniforms.my.value=.86;
+ env.visible=ext.visible=!inn;vil.inside.visible=vil.sign.visible=inn;vil.snowA.visible=!inn;vil.group.visible=inn||st.s!==1;env.sky.material.uniforms.w.value=cam.aspect;env.sky.material.uniforms.my.value=.86;
  const de=out;scene.fog.near=inn?(vil.ski?vil.fogN:20):de+5*k;scene.fog.far=inn?(vil.ski?vil.fogF:120):de+34*k;scene.fog.color.copy(col(P().bg2)).multiplyScalar(inn?1.05:1.25);if(inn&&vil.ski)scene.fog.color.lerp(TC.set('#b98a92'),.6);
  flash=calm?0:J<tx?ss(tx-.75,tx,J):Math.pow(1-Math.min(1,(J-tx)/1.35),1.6);
  vil.update(J,t,dt,calm,inn);
@@ -521,15 +537,19 @@ function tags(q,d,h){if(!st.w||!st.sn||!vil||!vil.head||J<tx+.4||covered())retur
  // nearest first; a tag that would cover another moves up on a longer stem
  A.sort((a,b)=>a.x-b.x);const put=[];for(const a of A){let o=a.f*.55;const X=()=>Math.max(4,Math.min(w-a.w-4,a.x-a.w/2));a.X=X();for(let k=0;k<6;k++){const hit=put.find(b=>a.X<b.X+b.w+3&&a.X+a.w+3>b.X&&a.y-o-a.h<b.top+b.h+2&&a.y-o>b.top-2);if(!hit)break;o=a.y-hit.top+3}a.top=a.y-o-a.h;put.push(a);const z=tagOff[a.i];tagOff[a.i]=z==null||jump?o:z+(o-z)*.16}
  A.sort((a,b)=>b.dist-a.dist);for(const a of A){const o=tagOff[a.i],y=a.y-o,top=y-a.h,X=a.X,r=a.h*.42,tw=a.f*.42,cx=Math.max(X+r+tw,Math.min(X+a.w-r-tw,a.x));q.save();q.globalAlpha=a.a;const c=new T.Color(a.col),dark=c.r*.3+c.g*.59+c.b*.11>.6;q.beginPath();q.moveTo(X+r,top);q.arcTo(X+a.w,top,X+a.w,y,r);q.arcTo(X+a.w,y,X,y,r);q.lineTo(cx+tw,y);q.lineTo(a.x,a.y-1);q.lineTo(cx-tw,y);q.arcTo(X,y,X,top,r);q.arcTo(X,top,X+a.w,top,r);q.closePath();q.shadowColor='rgba(10,10,40,.45)';q.shadowBlur=6*d;q.shadowOffsetY=2*d;q.fillStyle=a.col;q.fill();q.shadowColor='transparent';q.lineWidth=1.6;q.lineJoin='round';q.strokeStyle='#ffffff';q.stroke();q.font=`800 ${a.f}px Nunito,system-ui,sans-serif`;q.textAlign='center';q.textBaseline='middle';q.fillStyle=dark?'#17181d':'#ffffff';q.fillText(a.t,X+a.w/2,top+a.h*.53);q.restore()}}
-let phase='';function ui(){const p=J<END()-.9?'fly':'there';if(p!==phase){phase=p;$('stage').dataset.at=p}const wr=written||J>LT()+(pen?pen.total:0)?'1':'';if($('stage').dataset.wrote!==wr)$('stage').dataset.wrote=wr;$('hint').style.opacity=going&&J>.5&&J<tx-1.3&&!(sh.on&&!sh.done)?1:0}
+// first who it is from, then where to look
+let hintNo=0;function hintUi(){const n=st.name.trim()||DEF.name,to=st.to.trim();$('hint').textContent=hintNo?(st.s===1?'Look into the Christmas ball':'Follow the star'):(to?to+', ':'')+n+(/ (&|\+|and|en|und|et|y|e) |,/i.test(n)?' have':' has')+' a message for you'}
+let phase='';function ui(){const p=J<END()-.9?'fly':'there';if(p!==phase){phase=p;$('stage').dataset.at=p}const wr=written||J>LT()+(pen?pen.total:0)?'1':'';if($('stage').dataset.wrote!==wr)$('stage').dataset.wrote=wr;const hn=J<2.55?0:1;if(hn!==hintNo){hintNo=hn;hintUi()}$('hint').style.opacity=going&&(J>.2&&J<2.2||J>2.75&&J<tx-1.1)?1:0}
 const DONE=()=>LT()+(pen?pen.total:0)+2;
 function settle(){if(!root||covered())return;if(bk||letAt===Infinity)toLetter();if(J<DONE()){J=DONE();going=true}}
-function go(from=0){shakeReset();written=false;bk=0;bkK=0;dropAt=-1;letAt=bookPics().length&&from<=END()?Infinity:END()+.2;J=calm?(letAt===Infinity?END()+3:DONE()+1):from;letT=1;going=true;phase='';bkUiKey=''}
+function go(from=0){peeked='';shakeReset();written=false;bk=0;bkK=0;dropAt=-1;letAt=bookPics().length&&from<=END()?Infinity:END()+.2;J=calm?(letAt===Infinity?END()+3:DONE()+1):from;letT=1;going=true;phase='';bkUiKey=''}
 window.__seek=(j,play)=>{going=!!play;letK=letT;peo=letT?0:1;J=j;frame=0;gust=0;draw(.016);R.info.autoReset=false;R.info.reset();draw(.016)};window.__end=()=>END();window.__step=j=>{going=true;letK=letT;J=j;const f=finish;still=false;letter(lctx,LD,j);ui();if(!window.__fast)draw(0)};window.__album=()=>({J,bk,at:album.page,last:album.last,drop:dropAt,let:letAt,written});window.__info=()=>({J,tx,...R.info.render,tex:R.info.memory});
+let rest=false;const LOW=()=>view?.85:1;
 let FLY,TC,last=0,still=false,slow=0;
 function loop(n){requestAnimationFrame(loop);if(document.hidden||still||window.__stop)return;const raw=n-last,dt=Math.min(.05,raw/1000);last=n;draw(dt||.016);
  // on slower phones, trade sharpness for smooth motion
- if(raw<400){slow=slow*.96+raw*.04;if(slow>27&&ratio>.7){ratio=ratio>1.5?1.5:ratio>1?1:.7;slow=16;size()}}}
+ if(!still){const q=!view&&J>=END();if(q!==rest){rest=q;slow=16;size()}}
+ if(raw<400&&!rest){slow=slow*.96+raw*.04;if(slow>27&&ratio>LOW()){ratio=ratio>1.5?1.5:ratio>1?1:LOW();slow=16;size()}}}
 
 function start3D(){
  if(!T||!window.Village)throw 0;[c1,c2,c3,c4,c5]=[1,2,3,4,5].map(()=>new T.Vector3());T.ColorManagement.legacyMode=false;FLY=new T.Vector3(0,2.2,-2.2);TC=new T.Color;
@@ -576,8 +596,8 @@ function paint(){const p=P(),r=document.documentElement.style;for(const[k,v]of O
  $('oFor').textContent=st.to?'For '+st.to:'';$('oGreet').textContent=st.greet;$('oMsg').textContent=st.msg;
  const cover=view&&!opened;if(view)letT=1;$('cover').hidden=!cover;$('cTitle').textContent=(st.to?st.to+', a':'A')+' Christmas surprise from '+(st.name||DEF.name);
  for(const q of['.top','.low'])$('stage').querySelector(q).style.visibility=cover?'hidden':'';loadPic();loadBook();$('sound').hidden=cover;
- document.body.className=view?'view'+(opened?' opened':''):'';$('stage').classList.toggle('cov',cover);$('hint').textContent=(st.to?st.to+', f':'F')+'ollow the star';
- for(const[q,v]of[['worlds',st.w],['scenes',st.s],['frames',st.fr]])document.querySelectorAll('#'+q+' button').forEach((b,i)=>b.setAttribute('aria-pressed',i===v));$('placeBox').hidden=!st.w;$('edit').hidden=!(view&&testing);tabs();vals();$('frameBox').hidden=!st.ph;$('photoDrop').hidden=!st.ph;$('photoLbl').firstChild.textContent=st.ph?'Change photo':'Choose a photo';document.querySelectorAll('#pals button').forEach((b,i)=>b.setAttribute('aria-pressed',i===st.p));
+ document.body.className=view?'view'+(opened?' opened':''):'';$('stage').classList.toggle('cov',cover);hintUi();
+ for(const[q,v]of[['worlds',st.w],['scenes',st.s],['frames',st.fr]])document.querySelectorAll('#'+q+' button').forEach((b,i)=>b.setAttribute('aria-pressed',i===v));$('placeBox').hidden=!st.w;$('edit').hidden=!(view&&testing);tabs();vals();$('frameBox').hidden=!st.ph;$('photoDrop').hidden=!st.ph;$('photoLbl').firstChild.textContent=st.ph?'Change photo':'Choose a photo';
  if(!view){waHref();presave();$('link').hidden=true;$('note').textContent='';try{localStorage.setItem('wish',JSON.stringify(st))}catch{}}}
 const waHref=()=>$('wa').href='https://wa.me/?text='+encodeURIComponent(`🎄 A Christmas surprise from ${st.name.trim()||DEF.name}. Tap the star: ${linkFor(st)}`);
 // make the short link ready once someone reaches for the send buttons, so that they work on the first tap
@@ -605,10 +625,12 @@ $('recGo').onclick=recGo;$('recPlay').onclick=listen;$('recDel').onclick=()=>{li
 /* signature: your name, drawn, or none. A drawn one is kept while you try the others. */
 let sigMode=0,sigOld='';const signs=[...$('signs').children];signs.forEach((b,i)=>b.onclick=()=>{if(st.sg)sigOld=st.sg;sigMode=i;st.ns=i===2?'1':'';st.sg=i===1?sigOld:'';sigFill();paint();relet();letT=1;settle();$('sigBox').scrollIntoView({block:'nearest'})});
 /* tabs, and rows that open one at a time and show their value */
-let testing=false,tab=0;const PAGES=['tScene','people','words'];
-function tabs(){if(tab===1&&!st.w)tab=0;$('tab1').hidden=!st.w;PAGES.forEach((p,i)=>{$(p).hidden=i!==tab;$('tab'+i).setAttribute('aria-selected',i===tab);$('tab'+i).tabIndex=i===tab?0:-1})}
-PAGES.forEach((p,i)=>$('tab'+i).onclick=()=>{tab=i;tabs();if(!matchMedia('(min-width:860px)').matches)scrollTo(0,0);else $('panel').scrollTop=0;if(i===1)letT=0;if(i===2){letT=1;if(bk)toLetter()}if(i)settle()});
-$('tabs').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;let i=tab;do i=(i+d+3)%3;while($('tab'+i).hidden);$('tab'+i).click();$('tab'+i).focus()};
+// no zooming: by double tap or by pinching
+for(const e of['gesturestart','gesturechange','dblclick'])document.addEventListener(e,x=>{if(!x.target.closest?.('input,textarea'))x.preventDefault()},{passive:false});
+let testing=false,tab=0;const PAGES=['tScene','people','words'],STEPS=['Scene','Skiers','Letter'];
+function tabs(){if(tab===1&&!st.w)tab=0;const L=st.w?[0,1,2]:[0,2],i=L.indexOf(tab);PAGES.forEach((p,k)=>$(p).hidden=k!==tab);$('stepT').textContent=STEPS[tab];$('stepN').textContent=(i+1)+' of '+L.length;$('back').hidden=!i;$('next').hidden=tab===2;$('wa').hidden=$('copy').hidden=$('test').hidden=tab!==2;return L}
+function step(d){const L=tabs();tab=L[Math.max(0,Math.min(L.length-1,L.indexOf(tab)+d))];tabs();$('note').textContent='';$('link').hidden=true;if(matchMedia('(min-width:860px)').matches)$('panel').scrollTop=0;else scrollTo(0,0);$('stepT').focus({preventScroll:true});letT=tab===2?1:0;if(letT&&bk)toLetter();settle()}
+$('next').onclick=()=>step(1);$('back').onclick=()=>step(-1);
 let part=-1;$('panel').addEventListener('click',e=>{const b=e.target.closest('.fold');if(!b)return;const on=b.getAttribute('aria-expanded')!=='true',box=b.parentNode;for(const x of box.parentNode.children){const o=on&&x===box;x.firstElementChild.setAttribute('aria-expanded',o);x.lastElementChild.hidden=!o}if(box.dataset.part)part=on?+box.dataset.part:-1;if(on)box.scrollIntoView({block:'nearest'})});
 function vals(){const m=st.ns?2:st.sg?1:sigMode===1?1:0;sigMode=m;signs.forEach((b,i)=>b.setAttribute('aria-pressed',i===m));$('sigDraw').hidden=m!==1;$('sigVal').textContent=m===2?'None':st.sg?'Drawn':'Your name';$('inkVal').textContent=st.dr?'Added':'None';$('recVal').textContent=st.au?'Added':'None';$('photoVal').textContent=st.ph?'Added':'None';const n=ids(st.pb).length;$('bookVal').textContent=n+' of '+PMAX;$('greets').innerHTML=GREETS.slice(st.w?1:0).map(g=>`<option value="${g}">`).join('')}
 /* the pads: strokes in grid units, turned into st[key] after each one. One for the letter (ink), one for the signature (sig). */
@@ -628,7 +650,7 @@ function mkPad(id,key,gh,max,then){const el=n=>$(id+n),pad=el('Pad');let S=[],cu
 const inkFill=mkPad('ink','dr',GH,INKMAX,()=>{if(st.dr&&st.msg===DEF.msg){st.msg='';$('msg').value=''}}),sigFill=mkPad('sig','sg',72,600);
 const fill=()=>{inkFill();sigFill();recUi(st.au?recHint:'');drawSkiers();thumbs();for(const k of['name','to','greet','msg','place'])$(k).value=st[k]};
 $('scenes').innerHTML=SCENES.map(s=>`<button type="button">${s}</button>`).join('');
-$('pals').innerHTML=PALS.map(p=>`<button type="button" aria-label="${p.n}" title="${p.n}" style="background:linear-gradient(135deg,${p.bg2} 50%,${p.o1} 50%)"></button>`).join('');
+
 $('worlds').innerHTML=WORLDS.map(s=>`<button type="button">${s}</button>`).join('');
 $('frames').innerHTML=FRAMES.map(f=>`<button type="button"><i style="background:${f[1]}"></i>${f[0]}</button>`).join('');
 document.querySelectorAll('#worlds button').forEach((b,i)=>b.onclick=()=>{st.w=i;if(!i&&!st.greet.trim())st.greet=XMAS;titled(st);fill();paint();build();rebook();go()});
@@ -662,7 +684,7 @@ $('photos').onchange=async e=>{const all=[...e.target.files];e.target.value='';i
  if(err)$('bookNo').textContent=(ok?ok+' added. ':'')+err;else if(all.length>F.length)$('bookNo').textContent=`The album holds ${PMAX} pictures, so the last ${all.length-F.length} ${all.length-F.length>1?'were':'was'} left out.`};
 $('photoDrop').onclick=()=>{st.ph='';paint();relet()};
 document.querySelectorAll('#scenes button').forEach((b,i)=>b.onclick=()=>{st.s=i;paint();build();go()});
-document.querySelectorAll('#pals button').forEach((b,i)=>b.onclick=()=>{st.p=i;paint();build();relet();rebook()});
+
 let deb=0;for(const k of['name','to','greet','msg','place'])$(k).addEventListener('input',e=>{st[k]=e.target.value;paint();if(k==='name'){clearTimeout(deb);deb=setTimeout(()=>{rename();relet()},90)}else if(k==='place'){clearTimeout(deb);deb=setTimeout(dress,120)}else{clearTimeout(deb);deb=setTimeout(relet,60)}settle()});
 $('copy').onclick=async()=>{await ready();const l=linkFor(st);try{await navigator.clipboard.writeText(l);$('note').textContent='Link copied.'}catch{$('link').hidden=false;$('link').value=l;$('link').focus();$('link').select();$('note').textContent='Copy this link:'}};
 function show(c,asView,at=0){st=c;view=asView;opened=!asView;going=false;paint();fill();build();rebook();if(!asView&&R)go(at==='end'?END()-1.6:0);scrollTo(0,0)}
@@ -672,7 +694,7 @@ let waiting='';
 async function openCard(h){waiting=h;show({...DEF},true);$('cTitle').textContent='A Christmas surprise';$('cover').lastChild.textContent='One moment…';try{const c=unpack(await limit(readCard(h),20000));if(waiting!==h)return;if(!c)throw 0;waiting='';$('cover').lastChild.textContent='Tap the star';show(c,true)}catch{if(waiting===h)$('cover').lastChild.textContent='The card could not be loaded. Tap to try again.'}}
 const isCard=h=>/^#?card[jps][0-9A-Za-z]{4,40}$/.test(h);
 $('cover').onclick=()=>{if(waiting){if(/again/.test($('cover').lastChild.textContent))openCard(waiting);return}opened=true;J=0;paint();build();rebook();if(R)go();if(!ac)play();$('stage').focus?.()};
-$('rForm').onsubmit=e=>{e.preventDefault();if(testing)return $('edit').click();const n=$('rName').value.trim();if(!n)return;stop();$('rName').value='';history.replaceState?.(null,'',location.pathname+location.search);show({...st,name:n,to:'',ph:'',pb:'',sn:'',dr:'',sg:'',au:''},false,'end');testing=false};
+$('rForm').onsubmit=e=>{e.preventDefault();if(testing)return $('edit').click();const n=$('rName').value.trim();if(!n)return;stop();$('rName').value='';history.replaceState?.(null,'',location.pathname+location.search);tab=0;show({...st,p:0,name:n,to:'',ph:'',pb:'',sn:'',dr:'',sg:'',au:''},false,'end');testing=false};
 addEventListener('hashchange',()=>{if(isCard(location.hash))return openCard(location.hash);waiting='';const c=unpack(location.hash);if(c)show(c,true)});
 
 /* picture */
@@ -687,7 +709,7 @@ function boot(d){try{start3D()}catch{$('stage').dataset.flat=1;$('note').textCon
  if(self.claude?.use)self.claude.use('downloads').then(x=>x&&R&&canSave((n,b)=>x.save({filename:n,data:b}))).catch(()=>{});
  else if(R)canSave(async(n,b)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)});
  const c=unpack(location.hash);let s=d&&d.st;if(!s)try{s=JSON.parse(localStorage.getItem('wish'))}catch{}
- const old=s&&typeof s==='object'?clean([s.s,s.p,s.name,s.to,s.greet,s.msg,s.w,s.ski,s.place,s.ph,s.fr,s.pb,s.sn,s.dr,s.ns,s.sg].map(x=>String(x??''))):null;if(old)old.au=auOk(s.au);
+ const old=s&&typeof s==='object'?clean([s.s,s.p,s.name,s.to,s.greet,s.msg,s.w,s.ski,s.place,s.ph,s.fr,s.pb,s.sn,s.dr,s.ns,s.sg].map(x=>String(x??''))):null;if(old){old.au=auOk(s.au);old.p=0}
  if(isCard(location.hash)&&!(d&&d.st&&!d.view))openCard(location.hash);else if(c&&!(d&&d.st&&!d.view))show(c,true);else show(old||{...DEF},false);
  document.fonts?.load('30px "Great Vibes"').then(relet).catch(()=>{});document.fonts?.ready.then(()=>{size()})}
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({st,view}));
