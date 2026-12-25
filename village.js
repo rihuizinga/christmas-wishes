@@ -46,6 +46,7 @@ const mats=()=>({
  stone:mat('#ffffff',{roughness:.85,vertexColors:true},{bk:1,top:.8,c:`{vec2 q=vec2((vOP.x+vOP.z)*3.2,vOP.y*4.);q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q);float e=smoothstep(0.,.12,f.x)*smoothstep(0.,.14,f.y);diffuseColor.rgb*=(.45+.55*e)*(.7+.6*h3(vec3(floor(q),2.)));}`}),
  snow:mat(P().snow,{roughness:.85,envMapIntensity:.3},{bk:1,snow:1}),
  gloss:mat('#ffffff',{roughness:.22,vertexColors:true,envMapIntensity:1.2},BK),
+ skin:mat('#ffffff',{roughness:.62,vertexColors:true,envMapIntensity:.35},BK),
  cloth:mat('#ffffff',{roughness:.88,vertexColors:true,envMapIntensity:.35},{bk:1,h:'(vn(vOP*46.)+vn(vOP*90.)*.5)*.006',c:'diffuseColor.rgb*=.86+.28*vn(vOP*40.);'}),
  fur:mat('#ffffff',{roughness:.95,vertexColors:true,envMapIntensity:.4},{bk:1,h:'fbm(vOP*vec3(26.,9.,26.))*.05+vn(vOP*70.)*.008',c:'diffuseColor.rgb*=.78+.4*fbm(vOP*vec3(26.,8.,26.));'}),
  coat:mat('#ffffff',{roughness:.8,vertexColors:true,envMapIntensity:.4},{bk:1,h:'vn(vOP*vec3(60.,22.,60.))*.008',c:'diffuseColor.rgb*=.72+.5*fbm(vOP*vec3(18.,6.,18.));'}),
@@ -153,7 +154,7 @@ function makeMagic(group){let starG,starM,starH,trail,burst;starG=grp(0,0,0,grou
 }}}
 const a_=V();let magic;
 /* ---- put it together ---- */
-let canes,crowd,fam=[],steps,arch,hopT=-9,frame=null;let group,inside,elves,deer,starG,signBox,land,tips,moon;
+let canes,crowd,fam=[],steps,arch,hopT=-9,frame=null,solo=-1,sparks;let group,inside,elves,deer,starG,signBox,land,tips,moon;
 function build(){GY=gy;M8=mats();bulbs=[];glow.length=shade.length=0;smokes=[];elves=[];deer=[];group=new T.Group();inside=grp(0,0,0,group);reseed(21);const b=B(),p=P();
  // main street, square, back lanes
  const H=[[-5.1,15.4,PI/2,'#a8321f'],[5.2,14.6,-PI/2,'#2e6f73'],[-5.2,11.1,PI/2,'#d9a441'],[5.2,10.2,-PI/2,'#b5452c'],[-5.5,6.6,PI/2-.15,'#3f6a8a'],[5.9,5.8,-PI/2+.2,'#e3d3b4'],[-10.3,2.2,PI/2,'#b83a24'],[10.8,1.2,-PI/2,'#cf8f35'],[-10,-3.2,PI/2-.35,'#47795a'],[10.2,-4,-PI/2+.35,'#a8321f'],[-8.4,-9.6,.75,'#dcc7a0'],[9,-9.6,-.7,'#35687e'],[-11.8,12,2,'#7c4a2c'],[16,10.8,-1.9,'#3f6a8a'],[-16.5,6.5,1.5,'#c98a3a'],[17,5,-1.5,'#b83a24'],[17,-3,-1.7,'#dcc7a0'],[-17,-1,1.6,'#a8321f']];
@@ -187,7 +188,7 @@ function build(){GY=gy;M8=mats();bulbs=[];glow.length=shade.length=0;smokes=[];e
  // chimney smoke
  group.add(k.pts(smokes.length*9,i=>{const s=smokes[i%smokes.length];return[s.x,s.y,s.z,1,((i/smokes.length|0)+(i%7)*.13)/9]},'float a=fract(uT*.06+s);p+=vec3(sin(a*5.+s*9.)*.16+a*.7,a*2.3,a*.2);sz=.22+a*.85;al=.15*sin(a*3.14);','#b9c2d6',false));
  // guiding star with its trail of sparks
- magic=makeMagic(group);({starG}=magic);
+ sparks=grp(0,0,0,group);magic=makeMagic(sparks);({starG}=magic);
  // snowfall: inside the glass, then all round the camera
  const wind='float v=.7+s*.8;p.y-=uT*v;p.x+=sin(uT*.5+s*40.)*.5+uG*sin(s*70.+uT)*2.;p.z+=cos(uT*.4+s*30.)*.4;';
  snowA=k.pts(620,()=>[rnd()*50,rnd()*50,rnd()*50,.26+rnd()*.3,rnd()],wind+'p=mod(p,50.)-25.;p.y+=18.;p.x+=uG*sin(uT*7.+s*50.)*1.5;p.y+=uG*(sin(uT*5.+s*90.)*2.5+2.);al=(1.-smoothstep(27.,29.5,length(p-vec3(0.,18.4,0.))))*step(.2,p.y)*min(uS,1.);','#ffffff',false,1.1);
@@ -212,7 +213,7 @@ function setFamily(list){const was=fam,had=!!was.length,n=list.length;hopT=-9;fa
  const K=KEYS[KEYS.length-1],K0=KEYS0[KEYS0.length-1],R=L.R;K[2]=n?3.1+R*.42:K0[2];K[3]=K0[3]+(n?R*.45:0);K[5]=n?3.55:K0[5];const half=Math.max(...L.out.map(q=>(Math.abs(q.x)+.62)*11.9/(K[3]-q.z)),2.6);
  frame=n?{nh:7.3+R*.35,nw:Math.max(5.6,half*2),ph:4.6+R*.35,pw:Math.max(5.2,half*2.12),dy:1.15+R*.12}:null;return had!==!!n}
 
-function update(J,t,dt,calm){if(fam.length)fam.forEach((r,i)=>{const c=t>hopT?t-hopT:9,on=J>17,hop=calm||c>3?0:Math.exp(-c*.9),w=calm?(i%3?0:1):Math.max(ss(3,2.4,c),ss(-.1,.35,Math.sin(t*.55+i*2.1)));r.g.visible=on;if(!on)return;api.folkPose(r,t,w,hop,calm);r.g.position.y=r.at.y+Math.max(0,Math.sin(t*6+i*1.3))*hop*.32});magic.update(J,t,calm,starAt,STAR[0][0],[23.8,24.5],24.15,T1-2.6);
+function update(J,t,dt,calm){if(fam.length)fam.forEach((r,i)=>{const c=t>hopT?t-hopT:9,on=J>17,hop=calm||c>3?0:Math.exp(-c*.9),w=calm?(i%3?0:1):Math.max(ss(3,2.4,c),ss(-.1,.35,Math.sin(t*.55+i*2.1)));r.g.visible=on&&!(fam[solo]&&i!==solo&&r.at.z>fam[solo].at.z+.3);if(!on)return;api.folkPose(r,t,w,hop,calm);r.g.position.y=r.at.y+Math.max(0,Math.sin(t*6+i*1.3))*hop*.32});magic.update(J,t,calm,starAt,STAR[0][0],[23.8,24.5],24.15,T1-2.6);
  for(const g of elves){const h=calm?0:Math.max(0,Math.sin(t*5+g.hop*1.7))*.22;g.position.y=gy(g.position.x,g.position.z)+h;g.children.forEach(c=>c.rotation.z=calm?0:Math.sin(t*2.5+g.hop)*.07)}
  deer.forEach((d,i)=>{if(!calm){d.head.rotation.x=.06+Math.sin(t*.9+i*2)*.09;d.head.rotation.y=Math.sin(t*.5+i*1.4)*.22+(i?.1:-.15)}});
  // Santa turns from his sleigh to you, catches the star, and waves
@@ -221,6 +222,6 @@ function update(J,t,dt,calm){if(fam.length)fam.forEach((r,i)=>{const c=t>hopT?t-
  S.hd.rotation.set(-.02+Math.sin(q*1.25+1)*.03+hop*.2,-.12*got*Math.max(0,Math.sin(q*.45))+(1-turn)*.2,Math.sin(q*1.25)*.06);S.eyes.scale.y=calm?1:Math.max(.08,1-Math.exp(-(((q%3.7)-.2)**2)*220));
  S.R.s.rotation.set(-.2*wave,0,-.32-wave*1.42);S.R.el.rotation.set(-.25,0,-wave*(1.3+Math.sin(q*(5+S.hop*4))*.36)-.25*(1-wave));
  S.L.s.rotation.set(-.25-got*.5,0,.32+got*.3);S.L.el.rotation.set(-.35-got*1.55,0,got*.15)}
-const api={build,update,setFamily,head:(i,o)=>fam[i]&&fam[i].g.visible?fam[i].hd.localToWorld(o.set(0,fam[i].size<.6?.62:.52,0)):null,get frame(){return frame},T1,END,E:V(...KEYS[0].slice(1,4)),SANTA,gy,get group(){return group},get inside(){return inside},get sign(){return signBox},get snowA(){return snowA},get star(){return starG},
+const api={build,update,setFamily,solo(i){solo=i;sparks.visible=snowB.visible=i<0},head:(i,o,y)=>fam[i]&&(y!=null||fam[i].g.visible)?fam[i].hd.localToWorld(o.set(0,y??(fam[i].size<.6?.62:.52),0)):null,get frame(){return frame},T1,END,E:V(...KEYS[0].slice(1,4)),SANTA,gy,get group(){return group},get inside(){return inside},get sign(){return signBox},get snowA(){return snowA},get star(){return starG},
  pos:(t,o,v0)=>spline(KEYS,1,o,t,v0),look:(t,o)=>spline(KEYS,4,o,t),cheer(t){S.hop=1;hopT=t;magic.cheer(t)},lookUp:1.8,
  tools:{V,PI,cl,ss,spline,B,rbox,smooth,taper,fluff,sph,box,cyl,tor,lat,window_,house,bulb,bulbPts,glow,shade,firGeo,plant,makeMagic,snowman,begin(ground){GY=ground;M8=mats();bulbs=[];glow.length=shade.length=0;smokes=[]},get smokes(){return smokes},end(){GY=gy}}};return api};
