@@ -12,7 +12,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Titan+One&family=Nunito:wght@500;700;800&display=swap">
 <style>
-:root{color-scheme:light;--bg:#a5152d;--bg2:#d8394a;--ink:#3d0a14;--paper:#fff6ee;--accent:#a5152d;--line:#e6c9bd;--on:#fff6ee}
+:root{color-scheme:light;--bg:#050b22;--bg2:#233a78;--ink:#141b42;--paper:#f5f3fb;--accent:#22347e;--line:#cfd2ea;--on:#fff}
+/* until the script has filled the page, only the plain stage and panel */
+html:not(.ok) :is(#panel>*,#stage>*){visibility:hidden}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -543,7 +545,7 @@ function go(from=0){peeked='';shakeReset();written=false;bk=0;bkK=0;dropAt=-1;le
 window.__seek=(j,play)=>{going=!!play;letK=letT;peo=letT?0:1;J=j;frame=0;gust=0;draw(.016);R.info.autoReset=false;R.info.reset();draw(.016)};window.__end=()=>END();window.__step=j=>{going=true;letK=letT;J=j;const f=finish;still=false;letter(lctx,LD,j);ui();if(!window.__fast)draw(0)};window.__album=()=>({J,bk,at:album.page,last:album.last,drop:dropAt,let:letAt,written});window.__info=()=>({J,tx,...R.info.render,tex:R.info.memory});
 let rest=false;const LOW=()=>view?.85:1;
 let FLY,TC,last=0,still=false,slow=0;
-function loop(n){requestAnimationFrame(loop);if(document.hidden||still||window.__stop)return;const raw=n-last,dt=Math.min(.05,raw/1000);last=n;draw(dt||.016);
+let rest3D=false;function loop(n){requestAnimationFrame(loop);if(document.hidden||still||window.__stop||rest3D){last=n;return}const raw=n-last,dt=Math.min(.05,raw/1000);last=n;draw(dt||.016);
  // on slower phones, trade sharpness for smooth motion
  if(!still){const q=!view&&J>=END();if(q!==rest){rest=q;slow=16;size()}}
  if(raw<400&&!rest){slow=slow*.96+raw*.04;if(slow>27&&ratio>LOW()){ratio=ratio>1.5?1.5:ratio>1?1:LOW();slow=16;size()}}}
@@ -589,7 +591,7 @@ function snd(){$('sound').setAttribute('aria-pressed',!!ac);$('sound').setAttrib
 $('sound').onclick=()=>ac?stop():play();snd();setTimeout(()=>Sfx.warm(),1200);
 
 /* ---- page ---- */
-function paint(){const p=P(),r=document.documentElement.style;for(const[k,v]of Object.entries({bg:p.bg,bg2:p.bg2,ink:p.ink,paper:p.paper,line:p.line,accent:p.acc}))r.setProperty('--'+k,v);r.setProperty('--on','#fff');$('stage').style.color=$('cover').style.color=p.on;
+function paint(){const p=P(),r=document.documentElement.style;document.documentElement.classList.add('ok');for(const[k,v]of Object.entries({bg:p.bg,bg2:p.bg2,ink:p.ink,paper:p.paper,line:p.line,accent:p.acc}))r.setProperty('--'+k,v);r.setProperty('--on','#fff');$('stage').style.color=$('cover').style.color=p.on;
  $('oFor').textContent=st.to?'For '+st.to:'';$('oGreet').textContent=st.greet;$('oMsg').textContent=st.msg;
  const cover=view&&!opened;if(view)letT=1;$('cover').hidden=!cover;$('cTitle').textContent=(st.to?st.to+', a':'A')+' Christmas surprise from '+(st.name||DEF.name);
  for(const q of['.top','.low'])$('stage').querySelector(q).style.visibility=cover?'hidden':'';loadPic();loadBook();$('sound').hidden=cover;
@@ -669,9 +671,9 @@ const tagVal=()=>{const n=snOf(st[NK()],riders().length)[who],t=n.t.trim();$('sk
 let tagC=null;
 $('skRows').onclick=e=>{const b=e.target.closest('button');if(!b||b.matches('.fold'))return;if(b.dataset.del)return skAct(e);if(b.dataset.tag!=null){tagC=+b.dataset.tag;setTag(x=>x.c=tagC);$('skRows').querySelectorAll('[data-tag]').forEach(x=>x.setAttribute('aria-pressed',x===b));tagVal();return}const L=riders(),c=[...L[who]];c[+b.dataset.i]=(+b.dataset.v).toString(36);L[who]=c.join('');setSki(L)};
 // a photo of the family: propose a figure for everyone in it. The photo stays on the device
-$('famPic').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const w=st.w,b=$('famPic').parentNode,say=x=>b.firstChild.textContent=x;if(b.dataset.busy)return;b.dataset.busy=1;famUndo=null;famSay('');say('Looking at your photo…');await new Promise(r=>setTimeout(r,60));
+$('famPic').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const w=st.w,b=$('famPic').parentNode,say=x=>b.firstChild.textContent=x;if(b.dataset.busy)return;b.dataset.busy=1;famUndo=null;famSay('');say('Looking at your photo…');await new Promise(r=>setTimeout(r,60));rest3D=true;
  try{const r=await People.find(f,SK,most(),w);if(st.w!==w)return;if(!r.list.length)famSay('No faces found. Try a photo where everyone looks at the camera.');else{const old=riders();famUndo=old.length?[st[LK()],st[NK()]]:null;st[NK()]='';who=0;setSki(r.list);famSay(`Found ${r.list.length} ${r.list.length===1?'person':'people'}${r.seen>r.list.length?' (the most that fit)':''}. Tap a person to change them.`)}}
- catch(x){famSay(x.message==='load'||/fetch|network/i.test(x.message)?'Could not load. Check your connection and try again.':'This photo could not be read. Try another one.')}finally{delete b.dataset.busy;say('Create from a photo')}};
+ catch(x){famSay(x.message==='load'||/fetch|network/i.test(x.message)?'Could not load. Check your connection and try again.':'This photo could not be read. Try another one.')}finally{rest3D=false;delete b.dataset.busy;say('Create from a photo')}};
 $('famBack').onclick=()=>{const[l,n]=famUndo;famUndo=null;st[NK()]=n;who=0;setSki(l.match(/.{12}/g));famSay('')};
 // show the part of the scene you are working on: the letter for words and photo, the people for clothes and name
 $('panel').addEventListener('focusin',e=>{if(e.target.closest('#words')){letT=1;if(bk)toLetter()}else if(e.target.closest('#people')||e.target.id==='name')letT=0});
