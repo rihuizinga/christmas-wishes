@@ -7,7 +7,7 @@ const TREE=[-.5,1],SANTA=[0,-17];
 
 /* ---- the journey: seconds, camera position, what it looks at ---- */
 const T1=5.4,END=25;
-const KEYS=[[T1,0,14,25,0,3,2],[7,-9,10,14,0,4,1],[8.7,-12.5,9,1,0,4.5,2],[10.2,-5,9.8,-9.5,1,4,4],[11.7,8,8.6,-4.5,1,3,8],[13,12.2,8,9.5,2,2,13],[14.5,6.6,5.8,21.6,.2,2,11],[15.9,.8,2.2,18.4,0,2.2,9],[17.5,-.6,1.7,11.8,.2,2.6,3],[19.1,2.4,1.9,6.6,-.5,3.6,1],[20.7,5.3,3.3,1,-.5,4.8,.2],[22.5,3.4,3.2,-3.4,-.2,3.2,-12],[END,0,3,-4.5,0,2.9,-17]];
+const KEYS0=[[T1,0,14,25,0,3,2],[7,-9,10,14,0,4,1],[8.7,-12.5,9,1,0,4.5,2],[10.2,-5,9.8,-9.5,1,4,4],[11.7,8,8.6,-4.5,1,3,8],[13,12.2,8,9.5,2,2,13],[14.5,6.6,5.8,21.6,.2,2,11],[15.9,.8,2.2,18.4,0,2.2,9],[17.5,-.6,1.7,11.8,.2,2.6,3],[19.1,2.4,1.9,6.6,-.5,3.6,1],[20.7,5.3,3.3,1,-.5,4.8,.2],[22.5,3.4,3.2,-3.4,-.2,3.2,-12],[END,0,3,-4.5,0,2.9,-17]],KEYS=KEYS0.map(k=>[...k]);
 // The guiding star flies its own route: ahead of the camera, round the tree, then into Santa's hand.
 const STAR=[[T1-2.6,2.5,17,33],[T1,-1,12.5,19],[6.6,-8,9.5,7],[8.2,-9,7.5,-3],[9.8,1,8.5,-7],[11.2,7,6.4,1],[12.5,8,4.6,12],[13.9,2.6,3,15],[15.2,.2,2.5,12],[16.8,.6,2.5,6.2]];
 for(let i=0;i<=16;i++){const q=i/16,a=1.1-q*PI*4,r=3.9*(1-q*.82);STAR.push([17.4+q*3.3,TREE[0]+Math.sin(a)*r,1.4+q*8.6,TREE[1]+Math.cos(a)*r])}
@@ -153,7 +153,7 @@ function makeMagic(group){let starG,starM,starH,trail,burst;starG=grp(0,0,0,grou
 }}}
 const a_=V();let magic;
 /* ---- put it together ---- */
-let group,inside,elves,deer,starG,signBox,land,tips,moon;
+let canes,crowd,fam=[],steps,arch,hopT=-9,frame=null;let group,inside,elves,deer,starG,signBox,land,tips,moon;
 function build(){GY=gy;M8=mats();bulbs=[];glow.length=shade.length=0;smokes=[];elves=[];deer=[];group=new T.Group();inside=grp(0,0,0,group);reseed(21);const b=B(),p=P();
  // main street, square, back lanes
  const H=[[-5.1,15.4,PI/2,'#a8321f'],[5.2,14.6,-PI/2,'#2e6f73'],[-5.2,11.1,PI/2,'#d9a441'],[5.2,10.2,-PI/2,'#b5452c'],[-5.5,6.6,PI/2-.15,'#3f6a8a'],[5.9,5.8,-PI/2+.2,'#e3d3b4'],[-10.3,2.2,PI/2,'#b83a24'],[10.8,1.2,-PI/2,'#cf8f35'],[-10,-3.2,PI/2-.35,'#47795a'],[10.2,-4,-PI/2+.35,'#a8321f'],[-8.4,-9.6,.75,'#dcc7a0'],[9,-9.6,-.7,'#35687e'],[-11.8,12,2,'#7c4a2c'],[16,10.8,-1.9,'#3f6a8a'],[-16.5,6.5,1.5,'#c98a3a'],[17,5,-1.5,'#b83a24'],[17,-3,-1.7,'#dcc7a0'],[-17,-1,1.6,'#a8321f']];
@@ -171,10 +171,10 @@ function build(){GY=gy;M8=mats();bulbs=[];glow.length=shade.length=0;smokes=[];e
  for(let i=0;i<13;i++){const a=i*.62+.3,r=2.5+rnd()*.7,s=.4+rnd()*.35;gift(group,TREE[0]+Math.sin(a)*r,gy(TREE[0],TREE[1])+.02,TREE[1]+Math.cos(a)*r,s,cs[i%4],['#f3bd4d','#fff3dc','#b3101d'][i%3],rnd()*2,'#fff3dc')}
  // Santa's place
  const s0=grp(0,0,0,group);santa(s0);deer=[reindeer(s0,-2.75,-17.9,.55,true),reindeer(s0,-4.6,-19.2,.75,false)];sleigh(s0,3.3,-18.6,-.5);glow.push([0,-15.3,2.6,.5],[-2.4,-16.4,1.6,.3],[2.6,-16.4,1.8,.35]);
- for(const d of[-1,1])cane(s0,d*2.35-.0,gy(2.3,-15)-.05,-15.3,.62,d*-.05);
+ canes=grp(0,0,0,s0);for(const d of[-1,1])cane(canes,d*2.35-.0,gy(2.3,-15)-.05,-15.3,.62,d*-.05);fam=[];frame=null;KEYS[KEYS.length-1]=[...KEYS0[KEYS0.length-1]];crowd=grp(0,0,0,s0);steps=null;arch=null;
  signBox=grp(0,gy(0,-15.1)-.18,-15.1,s0);
  // firs between the houses, clear of the flight path
- const path=[],v=V();for(let t=T1;t<=END;t+=.12)path.push(spline(KEYS,1,V(),t));const spots=[];for(let i=0;i<900&&spots.length<54;i++){const a=rnd()*PI*2,r=7+rnd()*16.4,x=Math.sin(a)*r,z=Math.cos(a)*r,h=2.4+rnd()*3.2;if(shade.some(q=>Math.hypot(x-q[0],z-q[1])<Math.max(q[3],q[4])+1.15+h*.1)||Math.abs(x)<4.2&&z>5||Math.abs(x)<6&&z<-6||Math.hypot(x-TREE[0],z-TREE[1])<6.5||path.some(q=>Math.hypot(x-q.x,z-q.z)<1.7&&q.y<h+1.2)||spots.some(q=>Math.hypot(x-q[0],z-q[1])<1.7))continue;spots.push([x,z,h])}
+ const path=[],v=V();for(let t=T1;t<=END;t+=.12)path.push(spline(KEYS0,1,V(),t));const spots=[];for(let i=0;i<900&&spots.length<54;i++){const a=rnd()*PI*2,r=7+rnd()*16.4,x=Math.sin(a)*r,z=Math.cos(a)*r,h=2.4+rnd()*3.2;if(shade.some(q=>Math.hypot(x-q[0],z-q[1])<Math.max(q[3],q[4])+1.15+h*.1)||Math.abs(x)<4.2&&z>5||Math.abs(x)<6&&z<-6||Math.hypot(x-TREE[0],z-TREE[1])<6.5||path.some(q=>Math.hypot(x-q.x,z-q.z)<1.7&&q.y<h+1.2)||spots.some(q=>Math.hypot(x-q[0],z-q[1])<1.7))continue;spots.push([x,z,h])}
  plant(firGeo(84,15,p.fir,1.6),spots,group,true);for(const[x,z]of spots)shade.push([x,z,0,.1,.1]);
  const far=[];for(let i=0;i<115;i++){const a=rnd()*PI*2,r=31+Math.pow(rnd(),1.4)*44;far.push([Math.sin(a)*r,Math.cos(a)*r,5+rnd()*6])}plant(firGeo(50,11,p.far,2.1),far,inside,false);
  for(const[x,z,r,c,c2]of[[-2.2,14.6,1.2,'#1f6b3a','#b3101d'],[2.3,10.9,-.9,'#b3101d','#1f6b3a'],[-3.1,6.2,.9,'#25508a','#c98a1f'],[4.6,-5.6,-.7,'#1f6b3a','#b3101d'],[-2.5,-14.4,.5,'#1f6b3a','#b3101d'],[2.6,-14.3,-.5,'#b3101d','#1f6b3a']])elves.push(elf(group,x,z,r,c,c2,elves.length));
@@ -196,15 +196,31 @@ function build(){GY=gy;M8=mats();bulbs=[];glow.length=shade.length=0;smokes=[];e
 let snowA,snowB;
 const starAt=(t,o)=>{spline(STAR,1,o,Math.max(STAR[0][0],t));const w=t<17.3?ss(T1-2,T1+1,t)*(1-ss(16,17.3,t))*.55:0;o.x+=Math.sin(t*3.1)*w;o.y+=Math.cos(t*3.1)*w;return o};
 
-function update(J,t,dt,calm){magic.update(J,t,calm,starAt,STAR[0][0],[23.8,24.5],24.15,T1-2.6);
+/* ---- your family, gathered round Santa as for a photo. The tallest stand beside him, everyone else in rows in front, small ones first ---- */
+function places(list){const n=list.length,sz=c=>parseInt(c[0],36)||0,by=list.map((c,i)=>i).sort((a,b)=>Math.min(3,sz(list[a]))-Math.min(3,sz(list[b]))||a-b),big=by.filter(i=>sz(list[i])<2).length,side=n<3?n:Math.min(4,n>4&&n<7?2:4,Math.max(2,big)),out=[],rest=by.slice(side),R=Math.ceil(rest.length/5.4),rows=[];
+ for(let r=0,left=rest.length,k=0;r<R;r++){let m=Math.floor(left/(R-r));if(!r&&R>1)m-=m%2;rows.push(rest.slice(k,k+m));k+=m;left-=m}
+ const lift=r=>r*.2,z0=-16.1,top=lift(R),y0=gy(0,z0)+top;by.slice(0,side).forEach((i,k)=>{const d=k%2?1:-1,c=k>>1;out[i]={x:d*((R===1&&side<4?Math.max(1.75,(rest.length-1)*.52+1.05):1.75)+c*.98),y:y0,z:z0+c*.3,ry:-d*.12}});
+ const bank=R?[[z0-.1,y0,side>2?7.4:5.6]]:[];rows.forEach((a,r)=>{const z=z0+1.2+r*1.12,y=gy(0,z)+lift(R-1-r),w=Math.min(1.05,4.7/Math.max(1,a.length-1)),gap=!r&&R>1?.42:0; // keep the view of Santa's face free
+  a.forEach((i,k)=>out[i]={x:(k-(a.length-1)/2)*w+Math.sign(k-(a.length-1)/2)*gap,y,z:z+(k%2)*.16,ry:-(k-(a.length-1)/2)*.05});if(r<R-1)bank.push([z,y,(a.length-1)*w+1.5])});return{out,bank,R,side}}
+function setFamily(list){const was=fam,had=!!was.length,n=list.length;hopT=-9;fam=list.map((c,i)=>{const j=was.findIndex(r=>r&&r.code===c&&r.i===i);if(j>=0){const r=was[j];was[j]=null;return r}const r=api.folk(c,i);r.code=c;crowd.add(r.g);return r});for(const r of was)if(r){r.g.removeFromParent();r.g.traverse(o=>o.geometry&&o.geometry.dispose())}
+ const L=places(list);fam.forEach((r,i)=>{r.at=L.out[i];r.g.position.set(r.at.x,r.at.y,r.at.z);r.g.rotation.y=r.at.ry});
+ for(const o of[steps,arch])if(o){o.removeFromParent();o.traverse(q=>q.geometry&&q.geometry.dispose())}steps=arch=null;const sy=gy(0,-16.9);
+ if(n){const b=B();for(const[z,y,w]of L.bank){const h=y-gy(0,z)+.3;if(h>.35)b.put('snow',rbox(w,h,1.25,.14,4,.25),'#fff',0,y-h/2+.02,z)}steps=b.done(crowd);
+  const a=B();for(const d of[-1,1]){a.put('stripe',cyl(.12,.14,5.3,14),'#c4122a',d*2.25,sy+2.6,-17.05);a.put('snow',sph(.2,12,8),'#fff',d*2.25,sy+5.3,-17.05,0,0,0,[1,.6,1])}arch=a.done(crowd)}
+ S.lift=n?places(list).R*.2:0;signBox.position.set(0,n?sy+3.95+S.lift:gy(0,-15.1)-.18,n?-16.95:-15.1);if(arch)arch.position.y=S.lift;canes.visible=!n;
+ elves.slice(4).forEach((g,i)=>{if(n)g.position.set((i?1:-1)*4.7,0,-13.2);else g.position.set(i?2.6:-2.5,0,i?-14.3:-14.4)});
+ const K=KEYS[KEYS.length-1],K0=KEYS0[KEYS0.length-1],R=L.R;K[2]=n?3.1+R*.42:K0[2];K[3]=K0[3]+(n?R*.45:0);K[5]=n?3.55:K0[5];const half=Math.max(...L.out.map(q=>(Math.abs(q.x)+.62)*11.9/(K[3]-q.z)),2.6);
+ frame=n?{nh:7.3+R*.35,nw:Math.max(5.6,half*2),ph:4.6+R*.35,pw:Math.max(5.2,half*2.12),dy:1.15+R*.12}:null;return had!==!!n}
+
+function update(J,t,dt,calm){if(fam.length)fam.forEach((r,i)=>{const c=t>hopT?t-hopT:9,on=J>17,hop=calm||c>3?0:Math.exp(-c*.9),w=calm?(i%3?0:1):Math.max(ss(3,2.4,c),ss(-.1,.35,Math.sin(t*.55+i*2.1)));r.g.visible=on;if(!on)return;api.folkPose(r,t,w,hop,calm);r.g.position.y=r.at.y+Math.max(0,Math.sin(t*6+i*1.3))*hop*.32});magic.update(J,t,calm,starAt,STAR[0][0],[23.8,24.5],24.15,T1-2.6);
  for(const g of elves){const h=calm?0:Math.max(0,Math.sin(t*5+g.hop*1.7))*.22;g.position.y=gy(g.position.x,g.position.z)+h;g.children.forEach(c=>c.rotation.z=calm?0:Math.sin(t*2.5+g.hop)*.07)}
  deer.forEach((d,i)=>{if(!calm){d.head.rotation.x=.06+Math.sin(t*.9+i*2)*.09;d.head.rotation.y=Math.sin(t*.5+i*1.4)*.22+(i?.1:-.15)}});
  // Santa turns from his sleigh to you, catches the star, and waves
  const q=calm?0:t,turn=ss(21.2,23.2,J),wave=ss(23,23.8,J),got=ss(22.6,23.9,J);S.hop*=Math.exp(-dt*2.2);const hop=Math.abs(Math.sin(t*9))*S.hop*.35;
- S.g.rotation.y=(1-turn)*1.25+Math.sin(q*.6)*.05;S.g.position.y=gy(...SANTA)+hop;const br=Math.sin(q*1.9)*.012;S.bd.scale.set(1+br,1-br*.6,1+br);S.bd.rotation.z=Math.sin(q*1.25)*.022;
+ S.g.rotation.y=(1-turn)*1.25+Math.sin(q*.6)*.05;S.g.position.y=gy(...SANTA)+(S.lift||0)+hop;const br=Math.sin(q*1.9)*.012;S.bd.scale.set(1+br,1-br*.6,1+br);S.bd.rotation.z=Math.sin(q*1.25)*.022;
  S.hd.rotation.set(-.02+Math.sin(q*1.25+1)*.03+hop*.2,-.12*got*Math.max(0,Math.sin(q*.45))+(1-turn)*.2,Math.sin(q*1.25)*.06);S.eyes.scale.y=calm?1:Math.max(.08,1-Math.exp(-(((q%3.7)-.2)**2)*220));
  S.R.s.rotation.set(-.2*wave,0,-.32-wave*1.42);S.R.el.rotation.set(-.25,0,-wave*(1.3+Math.sin(q*(5+S.hop*4))*.36)-.25*(1-wave));
  S.L.s.rotation.set(-.25-got*.5,0,.32+got*.3);S.L.el.rotation.set(-.35-got*1.55,0,got*.15)}
-return{build,update,T1,END,E:V(...KEYS[0].slice(1,4)),SANTA,gy,get group(){return group},get inside(){return inside},get sign(){return signBox},get snowA(){return snowA},get star(){return starG},
- pos:(t,o,v0)=>spline(KEYS,1,o,t,v0),look:(t,o)=>spline(KEYS,4,o,t),cheer(t){S.hop=1;magic.cheer(t)},lookUp:1.8,
- tools:{V,PI,cl,ss,spline,B,rbox,smooth,taper,fluff,sph,box,cyl,tor,lat,window_,house,bulb,bulbPts,glow,shade,firGeo,plant,makeMagic,snowman,begin(ground){GY=ground;M8=mats();bulbs=[];glow.length=shade.length=0;smokes=[]},get smokes(){return smokes},end(){GY=gy}}}};
+const api={build,update,setFamily,head:(i,o)=>fam[i]&&fam[i].g.visible?fam[i].hd.localToWorld(o.set(0,fam[i].size<.6?.62:.52,0)):null,get frame(){return frame},T1,END,E:V(...KEYS[0].slice(1,4)),SANTA,gy,get group(){return group},get inside(){return inside},get sign(){return signBox},get snowA(){return snowA},get star(){return starG},
+ pos:(t,o,v0)=>spline(KEYS,1,o,t,v0),look:(t,o)=>spline(KEYS,4,o,t),cheer(t){S.hop=1;hopT=t;magic.cheer(t)},lookUp:1.8,
+ tools:{V,PI,cl,ss,spline,B,rbox,smooth,taper,fluff,sph,box,cyl,tor,lat,window_,house,bulb,bulbPts,glow,shade,firGeo,plant,makeMagic,snowman,begin(ground){GY=ground;M8=mats();bulbs=[];glow.length=shade.length=0;smokes=[]},get smokes(){return smokes},end(){GY=gy}}};return api};

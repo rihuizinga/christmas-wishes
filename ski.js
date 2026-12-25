@@ -4,11 +4,11 @@ window.SkiKit={// what the editor offers. Order matters: links store positions i
  colors:[['Red','#c4122a'],['Orange','#ee6a14'],['Yellow','#f2bd1d'],['Green','#1f8a4a'],['Mint','#7fd6bb'],['Sky','#3aa0e0'],['Navy','#1c2f66'],['Purple','#6b3fa0'],['Pink','#ec6a9f'],['White','#f3f1ea'],['Grey','#7d8794'],['Black','#1b1c22']],
  skin:[['Porcelain','#f6cdb2'],['Light','#edb48f'],['Olive','#cf9465'],['Brown','#9a623c'],['Dark','#5f3a26']],
  hair:[['Blonde','#e2b65c'],['Ginger','#b9551f'],['Brown','#5a3318'],['Black','#17120f'],['Grey','#b9b8b4']],
- size:['Adult','Teen','Child'],look:['Plain','Stripes','Two-tone','Nordic knit'],hat:['Helmet and goggles','Bobble hat','Santa hat','Reindeer helmet','Headband'],cut:['Short hair','Long hair','Braids','Santa beard','Beard'],ride:['Skis','Snowboard'],
+ size:['Adult','Teen','Child','Toddler'],look:['Plain','Stripes','Two-tone','Nordic knit'],hat:['Helmet and goggles','Bobble hat','Santa hat','Reindeer helmet','Headband','No hat'],cut:['Short hair','Long hair','Braids','Santa beard','Beard'],ride:['Skis','Snowboard'],
  // size, jacket, second colour, look, trousers, hat, hat colour, skin, hair, cut, ride, ride colour
  keys:['size','jacket','trim','look','legs','hat','hatc','skin','hairc','cut','ride','ridec'],
  start:['009260912005','058391800102','223163011211'],
- max:5};
+ max:5,maxFam:20};
 window.Ski=(k,vil)=>{
 const {T,mat,snowMat,P,U,col,hdr,rnd,reseed,mesh,grp,NOISE,sprite,brass}=k,{V,PI,cl,ss,spline,B,rbox,smooth,taper,fluff,sph,box,cyl,tor,lat,house,bulb,bulbPts,glow,shade,firGeo,plant,makeMagic,snowman}=vil.tools,SK=SkiKit;
 const T1=vil.T1,END=27,TOP=-88,FIN=60,MINI=.19,mix=(a,b,k)=>a+(b-a)*k;
@@ -52,11 +52,11 @@ const starIn=[[T1-2.6,2.5,17,33],[T1-1.4,.5,14,24],[T1+1,-1,12,8]]; // outside t
 
 /* ---- a skier ---- */
 const at=(c,n)=>{const i=SK.keys.indexOf(n);return parseInt(c[i],36)||0},C=(a,i)=>(a[i]||a[0])[1];
-function skier(c,i){const J=C(SK.colors,at(c,'jacket')),J2=C(SK.colors,at(c,'trim')),L=C(SK.colors,at(c,'legs')),H=C(SK.colors,at(c,'hatc')),R=C(SK.colors,at(c,'ridec')),S=C(SK.skin,at(c,'skin')),HR=C(SK.hair,at(c,'hairc')),look=at(c,'look'),hat=at(c,'hat'),cut=at(c,'cut'),board=at(c,'ride')===1,size=[1,.88,.68][at(c,'size')]||1,hb=[1,1.05,1.26][at(c,'size')]||1,DK='#17181d';
+function skier(c,i,folk){const J=C(SK.colors,at(c,'jacket')),J2=C(SK.colors,at(c,'trim')),L=C(SK.colors,at(c,'legs')),H=C(SK.colors,at(c,'hatc')),R=C(SK.colors,at(c,'ridec')),S=C(SK.skin,at(c,'skin')),HR=C(SK.hair,at(c,'hairc')),look=at(c,'look'),hat=at(c,'hat'),cut=at(c,'cut'),board=!folk&&at(c,'ride')===1,helm=hat===0||hat===3&&!folk,size=[1,.88,.68,.52][at(c,'size')]||1,hb=[1,1.05,1.26,1.5][at(c,'size')]||1,DK='#17181d';
  const g=new T.Group(),lean=grp(0,0,0,g),turn=grp(0,0,0,lean);g.scale.setScalar(size*1.16);
  // skis or board
  const feet=grp(0,0,0,lean);if(board){const b=B();b.put('gloss',taperBoard(.17,1.62,.05),R,0,.03,0);b.put('gloss',box(.2,.012,.5),J2,0,.062,0);for(const d of[-1,1])b.put('gloss',rbox(.26,.05,.2,.02,2),DK,0,.085,d*.3);b.done(feet)}
- else for(const d of[-1,1]){const b=B(),s=grp(d*.15,0,0,feet);b.put('gloss',taperBoard(.055,1.75,.13),R,0,.03,0);b.put('gloss',box(.05,.012,.6),J2,0,.05,.25);b.put('gloss',box(.07,.05,.34),DK,0,.075,-.02);b.done(s)}
+ else if(!folk)for(const d of[-1,1]){const b=B(),s=grp(d*.15,0,0,feet);b.put('gloss',taperBoard(.055,1.75,.13),R,0,.03,0);b.put('gloss',box(.05,.012,.6),J2,0,.05,.25);b.put('gloss',box(.07,.05,.34),DK,0,.075,-.02);b.done(s)}
  // legs: hip pivot, knee pivot
  const hip=grp(0,.98,0,turn),leg=d=>{const a=grp(d*.115,0,0,hip),b=B();b.put('coat',taper([[0,.05,0],[0,-.2,.015],[0,-.43,0]],[.135,.105],8,14),L);if(look===2)b.put('coat',taper([[d*.05,.0,0],[d*.05,-.2,.015],[d*.045,-.41,0]],[.1,.075],6,10),J2);b.done(a);const kn=grp(0,-.42,0,a),s=B();s.put('coat',taper([[0,.03,0],[0,-.18,-.01],[0,-.33,0]],[.108,.118],8,14),L);s.done(kn);const ft=grp(0,-.4,0,kn),f=B();f.put('gloss',rbox(.16,.16,.31,.06,3),DK,0,-.02,.05);f.put('gloss',cyl(.088,.098,.17,14),DK,0,.09,-.01);for(const y of[-.02,.07])f.put('gold',box(.12,.018,.02),'#d9dde4',0,y,.2-(y>0?.1:0));f.done(ft);return{a,kn,ft}},LL=leg(-1),LR=leg(1);
  // jacket
@@ -66,22 +66,22 @@ function skier(c,i){const J=C(SK.colors,at(c,'jacket')),J2=C(SK.colors,at(c,'tri
  if(look===3){band(.3,.23,.15,J2);for(let j=0;j<16;j++){const a=j/16*PI*2;b.put('cloth',sph(.02,5,4),J,Math.sin(a)*.234,.3,Math.cos(a)*.186,0,a,PI/4,[1,1,.5]);for(const e of[-1,1])b.put('cloth',sph(.011,5,4),J,Math.sin(a+.2)*.234,.3+e*.045,Math.cos(a+.2)*.186)}for(const y of[.13,.44])band(y,y>.3?.216:.21,.022,J2)}
  b.put('gloss',box(.014,.5,.012),look?DK:J2,0,.17,.176,.05);b.put('coat',tor(.1,.036,8,20),look===2?J2:J,0,.53,0,PI/2);b.put('gloss',box(.05,.012,.01),DK,.1,.36,.172,0,.3,.1);b.done(tor_);
  const arm=d=>{const s=grp(d*.225,.42,0,tor_),a=B();a.put('coat',taper([[0,.02,0],[d*.02,-.13,0],[d*.02,-.27,0]],[.09,.075],7,12),look===2?J2:J);a.done(s);const el=grp(d*.02,-.27,0,s),e=B();e.put('coat',taper([[0,.03,0],[0,-.12,0],[0,-.24,0]],[.077,.066],7,12),J);if(look===1||look===3)e.put('coat',tor(.066,.018,6,14),J2,0,-.12,0,PI/2);e.put('cloth',rbox(.1,.13,.11,.045,3),DK,0,-.3,.005);e.put('cloth',sph(.03,8,6),DK,-d*.05,-.28,.04);e.done(el);
-  const pole=grp(0,-.3,.02,el);if(!board){const p=B();p.put('gloss',cyl(.011,.008,1.02,7),'#c9ced6',0,-.4,0);p.put('gloss',cyl(.02,.018,.13,8),R,0,.05,0);p.put('gloss',cyl(.045,.045,.012,12),R,0,-.83,0);p.done(pole)}return{s,el,pole}},AL=arm(-1),AR=arm(1);
+  const pole=grp(0,-.3,.02,el);if(!board&&!folk){const p=B();p.put('gloss',cyl(.011,.008,1.02,7),'#c9ced6',0,-.4,0);p.put('gloss',cyl(.02,.018,.13,8),R,0,.05,0);p.put('gloss',cyl(.045,.045,.012,12),R,0,-.83,0);p.done(pole)}return{s,el,pole}},AL=arm(-1),AR=arm(1);
  // head
  const hd=grp(0,.6,.01,tor_),h=B();hd.scale.setScalar(hb);h.put('cloth',cyl(.06,.075,.1,12),S,0,.0,0);h.put('cloth',sph(.165,26,20),S,0,.17,0,0,0,0,[.95,1.05,.97]);h.put('cloth',sph(.028,10,8),S,0,.15,.165);for(const d of[-1,1]){h.put('gloss',sph(.021,10,8),'#1a100c',d*.06,.185,.143,0,0,0,[.9,1.2,.6]);h.put('cloth',sph(.035,10,8),'#e8776a',d*.095,.115,.122,0,0,0,[1,.7,.5]);h.put('cloth',sph(.03,8,6),S,d*.16,.165,0);h.put('fur',taper([[d*.03,.228,.148],[d*.06,.24,.143],[d*.092,.226,.128]],.009,5,6),HR)}
  h.put('gloss',new T.TorusGeometry(.05,.009,6,14,PI*.8).rotateZ(PI*1.1),'#8a2a20',0,.118,.149,.12,0,0,[1,.85,.7]);
  const scalp=()=>h.put('fur',fluff(new T.SphereGeometry(.178,22,14,0,PI*2,0,1.55),.012,8),HR,0,.185,-.018,-.32);
- if(hat!==0&&hat!==3||cut===1)scalp();
+ if(!helm||cut===1)scalp();
  if(cut===0&&hat!==0)for(let j=0;j<7;j++)h.put('fur',sph(.04,8,6),HR,(j-3)*.042,.268-Math.abs(j-3)*.006,.125-Math.abs(j-3)*.012,.4,0,(j-3)*.1,[1.1,.7,.7]);
  if(cut===1)for(let j=0;j<9;j++){const a=(j/8-.5)*3.3+PI,x=Math.sin(a)*.155,z=Math.cos(a)*.15;h.put('fur',taper([[x,.2,z],[x*1.12,.03,z*1.12],[x*1.1+(j%2)*.015,-.14,z*1.02],[x*.98,-.24,z*1.05]],u=>.046*Math.sin(PI*(.22+u*.75))+.004,8,7),HR)}
  if(cut===2)for(const d of[-1,1])for(let j=0;j<6;j++)h.put('fur',sph(.036-j*.0022,9,7),HR,d*(.158+Math.sin(j)*.006),.07-j*.05,.055+(j%2)*.012,0,0,d*.35,[1,.85,1]);if(cut===2)for(const d of[-1,1])h.put('cloth',sph(.024,8,6),J2,d*.158,-.225,.06);
  if(cut>=3){const bc=cut===3?'#fffaf2':HR,ln=cut===3?.2:.085;for(let r=0;r<(cut===3?3:2);r++)for(let j=0;j<9;j++){const a=(j/8-.5)*2*(1.45-r*.15),x=Math.sin(a)*.15,z=Math.cos(a)*.15,y=.105-r*.035;if(Math.abs(a)<.3&&!r)continue;h.put('fur',taper([[x,y,z],[x*1.1,y-ln*.5,z*1.14],[x*.85,y-ln,z*1.08]],u=>.036*Math.sin(PI*(.2+u*.77))+.003,6,7),bc)}for(const d of[-1,1])h.put('fur',taper([[0,.128,.17],[d*.05,.122,.17],[d*.1,.1,.14]],u=>.021*Math.sin(PI*(.25+u*.72))+.002,6,7),bc)}
- if(hat===0||hat===3){h.put('gloss',smooth(new T.SphereGeometry(.2,28,18,0,PI*2,0,1.72)),H,0,.195,-.02,-.2);h.put('gloss',tor(.196,.014,8,30),DK,0,.172,-.012,PI/2-.2);for(const d of[-1,1]){h.put('gloss',rbox(.05,.15,.12,.024,3),H,d*.178,.12,-.02);h.put('gloss',box(.03,.012,.1),DK,d*.05,.385,-.03,.1)}
+ if(helm){h.put('gloss',smooth(new T.SphereGeometry(.2,28,18,0,PI*2,0,1.72)),H,0,.195,-.02,-.2);h.put('gloss',tor(.196,.014,8,30),DK,0,.172,-.012,PI/2-.2);for(const d of[-1,1]){h.put('gloss',rbox(.05,.15,.12,.024,3),H,d*.178,.12,-.02);h.put('gloss',box(.03,.012,.1),DK,d*.05,.385,-.03,.1)}
   h.put('gloss',rbox(.27,.1,.07,.034,4),DK,0,.292,.142,-.42);h.put('gold',rbox(.236,.074,.05,.03,4),'#ffb03a',0,.3,.158,-.42)}
  if(hat===3)for(const d of[-1,1]){h.put('wood',taper([[d*.07,.37,-.02],[d*.13,.47,-.03],[d*.22,.55,-.01]],[.02,.01],7,7),'#b07a48');h.put('wood',taper([[d*.12,.45,-.03],[d*.11,.52,-.02],[d*.13,.57,0]],[.014,.007],5,6),'#b07a48');h.put('wood',taper([[d*.17,.51,-.02],[d*.24,.5,-.02],[d*.27,.52,0]],[.013,.006],5,6),'#b07a48')}
  if(hat===1){h.put('coat',fluff(new T.SphereGeometry(.2,24,16,0,PI*2,0,1.5),.006,12),H,0,.215,-.022,-.2,0,0,[1,1.1,1]);h.put('coat',fluff(tor(.185,.034,8,30),.008,12),J2,0,.215,-.012,PI/2-.2);h.put('fur',fluff(sph(.075,14,10),.02,9),J2,0,.47,-.07)}
  if(hat===2){h.put('coat',taper([[0,.22,-.02],[0,.36,-.04],[.04,.47,-.07],[.14,.52,-.08],[.23,.44,-.04]],u=>.19*Math.pow(1-Math.min(1,u),.75)+.02,18,18),'#b3101d');h.put('fur',fluff(tor(.18,.042,10,30),.014,8),'#fffaf2',0,.24,-.012,PI/2-.15);h.put('fur',fluff(sph(.058,12,10),.014,9),'#fffaf2',.245,.41,-.03)}
- if(hat===4)h.put('coat',lat([[.172,-.035],[.19,-.035],[.192,.035],[.172,.035]],28),H,0,.235,-.012,-.2);
+ if(hat===4||hat===3&&folk)h.put('coat',lat([[.172,-.035],[.19,-.035],[.192,.035],[.172,.035]],28),H,0,.235,-.012,-.2);
  h.done(hd);return{g,lean,turn,hip,LL,LR,tor:tor_,hd,AL,AR,board,size,i,feet}}
 // a plank with an upturned nose and tail
 function taperBoard(w,l,up){const n=26,p=[],ix=[];for(let i=0;i<=n;i++){const u=i/n*2-1,e=Math.pow(Math.abs(u),7),ww=w*Math.sqrt(Math.max(.02,1-Math.pow(Math.abs(u),9)))*(.86+.14*u*u),y=u>.62?up*Math.pow((u-.62)/.38,2):u<-.8?up*.4*Math.pow((-u-.8)/.2,2):0;for(const[a,b]of[[-1,.016],[1,.016],[1,-.008],[-1,-.008]])p.push(a*ww,y+b,u*l/2);if(i<n)for(let j=0;j<4;j++){const a=i*4+j,b=i*4+(j+1)%4;ix.push(a,a+4,b,b,a+4,b+4)}}ix.push(0,1,2,0,2,3);const m=n*4;ix.push(m,m+2,m+1,m,m+3,m+2);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);const q=g.toNonIndexed();q.computeVertexNormals();return q}
@@ -92,6 +92,16 @@ function pose(r,o){const{c=.3,l=0,tw=0,wave=0,arms=.5,back=.5,sit=0,spin=0,split
  if(r.feet.children.length>1)r.feet.children.forEach((s,i)=>{const d=i?1:-1;s.position.set(d*(.15+split*.45),split*.12,0);s.rotation.set(split*-.1,d*split*.35,0)});
  r.tor.rotation.set(sit?.0:.1+c*.75,r.board?-.55*(1-wave):0,l*.35);r.hd.rotation.set(sit?-.05:-(.08+c*.6),(r.board&&!sit?-.6:0)*(1-wave*.6)+Math.sin(t*.8+r.i*2)*.1,-l*.3+Math.sin(t*1.3+r.i)*.03);
  for(const[g,d]of[[r.AL,-1],[r.AR,1]]){const w=(d>0)===(r.i%2===0)?wave:wave*cheer;g.s.rotation.set(mix(-arms*.9-.12,-.15,w),0,d*mix(.28+arms*.45+split*.8,2.5+Math.sin(t*6+r.i)*.12,w));g.el.rotation.set(mix(-.95*arms-.25,0,w),0,d*mix(-.12,.35+Math.sin(t*6.5+r.i*1.7)*.35,w));g.pole.rotation.set(mix(1.15*back+.3,.2,w),0,0)}}
+
+/* ---- someone in the village: the same figure without skis. Everything that stands still becomes one body, so twenty people stay light ---- */
+vil.folk=(c,i)=>{const r=skier(c,i,1),g=r.g,L={};r.board=false;pose(r,{c:-.1,arms:.12,t:0});g.position.set(0,0,0);g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),W=r.i%2?r.AR:r.AL,m4=new T.Matrix4(),n3=new T.Matrix3(),v=V();
+ const pv=grp(0,0,0);r.tor.getWorldPosition(v).applyMatrix4(inv);pv.position.copy(v);pv.quaternion.copy(r.tor.getWorldQuaternion(new T.Quaternion()));pv.add(r.hd,W.s);
+ r.lean.traverse(o=>{if(o.isMesh)(L[o.material.uuid]=L[o.material.uuid]||[]).push(o)});const bd=grp(0,0,0);let low=9;
+ for(const a of Object.values(L)){const n=a.reduce((s,o)=>s+o.geometry.attributes.position.count,0),G=new T.BufferGeometry();for(const nm of['position','normal','op','color']){const q=new Float32Array(n*3);let k=0;for(const o of a){const e=o.geometry.attributes[nm];m4.multiplyMatrices(inv,o.matrixWorld);n3.getNormalMatrix(m4);for(let j=0;j<e.count;j++,k+=3){v.fromBufferAttribute(e,j);if(nm==='position'){v.applyMatrix4(m4);low=Math.min(low,v.y)}else if(nm==='normal')v.applyMatrix3(n3).normalize();v.toArray(q,k)}}G.setAttribute(nm,new T.BufferAttribute(q,3))}
+  const m=new T.Mesh(G,a[0].material);m.castShadow=m.receiveShadow=true;bd.add(m);a.forEach(o=>o.geometry.dispose())}
+ r.lean.removeFromParent();const up=grp(0,-low-.03,0,g);up.add(bd,pv);return{g,up,bd,hd:r.hd,arm:W,d:r.i%2?1:-1,size:r.size,i}};
+vil.folkPose=(r,t,wave,hop,calm)=>{const q=calm?0:t,i=r.i;r.bd.scale.y=1+Math.sin(q*1.8+i)*.004;r.hd.rotation.set(-.08,Math.sin(q*.7+i*2)*.13,Math.sin(q*1.2+i)*.035);
+ r.arm.s.rotation.set(mix(-.2,-.15,wave),0,r.d*mix(.33,2.45+Math.sin(q*6+i)*.12,wave));r.arm.el.rotation.set(mix(-.35,0,wave),0,r.d*mix(-.12,.35+Math.sin(q*6.5+i*1.7)*.35,wave));r.up.rotation.z=hop*Math.sin(q*8+i)*.05};
 
 /* ---- build ---- */
 let group,W,inside,skis,star,magic,signBox,snowA,snowB,spray,trailMesh,chair,snap=0;
