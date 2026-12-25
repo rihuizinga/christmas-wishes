@@ -47,6 +47,7 @@ const mats=()=>({
  snow:mat(P().snow,{roughness:.85,envMapIntensity:.3},{bk:1,snow:1}),
  gloss:mat('#ffffff',{roughness:.22,vertexColors:true,envMapIntensity:1.2},BK),
  skin:mat('#ffffff',{roughness:.62,vertexColors:true,envMapIntensity:.35},BK),
+ glit:mat('#ffffff',{roughness:.5,vertexColors:true,envMapIntensity:.7},{bk:1,c:'diffuseColor.rgb*=.78+.3*vn(vOP*60.);',e:'{vec3 gq=floor(vOP*vec3(95.,80.,95.));float gh=h3(gq);float gs=pow(fract(gh*17.+dot(normalize(vViewPosition),vec3(5.,7.,0.))),9.)*step(.45,gh)*smoothstep(.5,.2,length(fract(vOP*vec3(95.,80.,95.))-.5));totalEmissiveRadiance+=(vColor*.5+vec3(.55,.47,.3))*gs*1.5;}'}),
  cloth:mat('#ffffff',{roughness:.88,vertexColors:true,envMapIntensity:.35},{bk:1,h:'(vn(vOP*46.)+vn(vOP*90.)*.5)*.006',c:'diffuseColor.rgb*=.86+.28*vn(vOP*40.);'}),
  fur:mat('#ffffff',{roughness:.95,vertexColors:true,envMapIntensity:.4},{bk:1,h:'fbm(vOP*vec3(26.,9.,26.))*.05+vn(vOP*70.)*.008',c:'diffuseColor.rgb*=.78+.4*fbm(vOP*vec3(26.,8.,26.));'}),
  coat:mat('#ffffff',{roughness:.8,vertexColors:true,envMapIntensity:.4},{bk:1,h:'vn(vOP*vec3(60.,22.,60.))*.008',c:'diffuseColor.rgb*=.72+.5*fbm(vOP*vec3(18.,6.,18.));'}),
@@ -200,9 +201,9 @@ const starAt=(t,o)=>{spline(STAR,1,o,Math.max(STAR[0][0],t));const w=t<17.3?ss(T
 /* ---- your family, gathered round Santa as for a photo. The tallest stand beside him, everyone else in rows in front, small ones first ---- */
 function places(list){const n=list.length,sz=c=>parseInt(c[0],36)||0,by=list.map((c,i)=>i).sort((a,b)=>Math.min(3,sz(list[a]))-Math.min(3,sz(list[b]))||a-b),big=by.filter(i=>sz(list[i])<2).length,side=n<3?n:Math.min(4,n>4&&n<7?2:4,Math.max(2,big)),out=[],rest=by.slice(side),R=Math.ceil(rest.length/5.4),rows=[];
  for(let r=0,left=rest.length,k=0;r<R;r++){let m=Math.floor(left/(R-r));if(!r&&R>1)m-=m%2;rows.push(rest.slice(k,k+m));k+=m;left-=m}
- const lift=r=>r*.2,z0=-16.1,top=lift(R),y0=gy(0,z0)+top;by.slice(0,side).forEach((i,k)=>{const d=k%2?1:-1,c=k>>1;out[i]={x:d*((R===1&&side<4?Math.max(1.75,(rest.length-1)*.52+1.05):1.75)+c*.98),y:y0,z:z0+c*.3,ry:-d*.12}});
- const bank=R?[[z0-.1,y0,side>2?7.4:5.6]]:[];rows.forEach((a,r)=>{const z=z0+1.2+r*1.12,y=gy(0,z)+lift(R-1-r),w=Math.min(1.05,4.7/Math.max(1,a.length-1)),gap=!r&&R>1?.42:0; // keep the view of Santa's face free
-  a.forEach((i,k)=>out[i]={x:(k-(a.length-1)/2)*w+Math.sign(k-(a.length-1)/2)*gap,y,z:z+(k%2)*.16,ry:-(k-(a.length-1)/2)*.05});if(r<R-1)bank.push([z,y,(a.length-1)*w+1.5])});return{out,bank,R,side}}
+ const lift=r=>r*.2,z0=-16.1,top=lift(R),y0=gy(0,z0)+top;by.slice(0,side).sort((a,b)=>a-b).forEach((i,k)=>{const lf=Math.ceil(side/2),d=k<lf?-1:1,c=k<lf?lf-1-k:k-lf;out[i]={x:d*((R===1&&side<4?Math.max(1.75,(rest.length-1)*.52+1.05):1.75)+c*.98),y:y0,z:z0+c*.3,ry:-d*.12}});
+ const bank=R?[[z0-.1,y0,side>2?7.4:5.6]]:[];rows.forEach((a,r)=>{const z=z0+1.2+r*1.12,y=gy(0,z)+lift(R-1-r),w=Math.min(1.05,4.7/Math.max(1,a.length-1)),gap=!r&&R>1?.42:0; // keep the view of Santa's face free; left to right as in the list
+  a.sort((p,q)=>p-q).forEach((i,k)=>out[i]={x:(k-(a.length-1)/2)*w+Math.sign(k-(a.length-1)/2)*gap,y,z:z+(k%2)*.16,ry:-(k-(a.length-1)/2)*.05});if(r<R-1)bank.push([z,y,(a.length-1)*w+1.5])});return{out,bank,R,side}}
 function setFamily(list){const was=fam,had=!!was.length,n=list.length;hopT=-9;fam=list.map((c,i)=>{const j=was.findIndex(r=>r&&r.code===c&&r.i===i);if(j>=0){const r=was[j];was[j]=null;return r}const r=api.folk(c,i);r.code=c;crowd.add(r.g);return r});for(const r of was)if(r){r.g.removeFromParent();r.g.traverse(o=>o.geometry&&o.geometry.dispose())}
  const L=places(list);fam.forEach((r,i)=>{r.at=L.out[i];r.g.position.set(r.at.x,r.at.y,r.at.z);r.g.rotation.y=r.at.ry});
  for(const o of[steps,arch])if(o){o.removeFromParent();o.traverse(q=>q.geometry&&q.geometry.dispose())}steps=arch=null;const sy=gy(0,-16.9);
